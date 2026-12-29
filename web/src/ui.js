@@ -8,7 +8,7 @@ const link=(url,label)=>url?'<a target="_blank" rel="noopener" href="'+url+'">'+
 const tabs=['Overview','Statements','DCF valuation','Sources']
 let data,years,last,a,active=0,metric=0,version=0
 function load(d){
- data=d;years=d.years;last=years.at(-1).v;a=assumptions(last);active=0;metric=0
+ data=d;years=d.years;last=years.at(-1).v;resetCases();active=0;metric=0
  $('company').textContent=d.name;$('symbol').textContent=d.symbol
  $('meta').textContent=d.origin+'   ·   '+years[0].end+' — '+years.at(-1).end+'   ·   USD'
  render()
@@ -48,12 +48,29 @@ function overview(){
  }).join('')
  return '<div class="metrics">'+cards+'</div><div class="split"><section class="panel"><div class="flex between"><h2>'+names[metric]+' trend</h2><small>Fiscal years · USD</small></div>'+chart()+'</section><section class="panel"><h2>Profitability & liquidity</h2><small>Year ended '+years.at(-1).end+'</small>'+[16,17,18,20,19].map(i=>pair(names[i],i===19?(last[i]==null?'—':fmt(last[i],2)+'×'):pct(last[i]))).join('')+'</section></div><section class="panel"><div class="flex between"><h2>Financial highlights</h2><button class="link" data-tab="1">All statements →</button></div>'+statements(0,[0,1,2,3,6,11,15])+'</section>'
 }
+let cases,bridge,selected
+const usd=n=>n==null?'—':'$'+fmt(n,2)
+function resetCases(){
+ selected=1;cases=scenarios(assumptions(last));a=cases[selected];bridge=bridgeDefaults(data)
+}
+function cards(){
+ return cases.map((inputs,i)=>{
+  const c=compare(last[0],inputs,bridge)
+  return '<button data-case="'+i+'" aria-pressed="'+(i===selected)+'"><span class="eyebrow">'+caseNames[i]+'</span><strong>'+usd(c.perShare)+'</strong>'+(c.change==null?'<small>Awaiting inputs</small>':'<span class="'+(c.change<0?'down':'up')+'">'+(c.change>0?'+':'')+pct(c.change)+'</span>')+'</button>'
+ }).join('')
+}
+function bridgeForm(){
+ return '<div class="flex between"><h2>Value per share</h2><small>Illustrative USD scenarios · choose a case to edit</small></div><div class="cases" id="cases">'+cards()+'</div><section class="panel"><h2>Equity bridge</h2><small>Shared across all three cases. Enter the quote and balance sheet amounts on a consistent share basis.</small><div class="inputs bridge">'+bridgeLabels.map((l,i)=>'<label>'+l+'<input type="number" min="0" step="any" data-b="'+i+'" value="'+(bridge[i]??'')+'"></label>').join('')+'</div><div id="basis" class="muted"></div><details><summary>How are these values calculated?</summary><p>Equity = enterprise value + excess cash and investments − debt and other senior claims. Divide by shares outstanding. Percentage change = value per share / reference price − 1. Negative equity is flagged without a per-share estimate. Prices are entered manually.</p><p>Relative to the initial base assumptions, bull adds 2 percentage points to growth and EBIT margin, cuts WACC by 1 point and adds 0.5 points to perpetual growth. Bear reverses these moves. Each case can then be edited independently.</p>'+(data===apple?'<p>Apple FY2025 defaults in millions. Cash 35,934 plus securities 18,763 and 77,723. Commercial paper 7,979 plus term debt 12,350 and 78,328. Period-end shares 14,773.26 million. '+link(links[2],'Apple 10-K')+' · '+link('https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/aapl_courtesy-pdf.pdf','Historical close in proxy')+'</p>':'<p>Check the latest 10-K for debt and other claims. Cash defaults to cash and equivalents alone. Shares use CommonStockSharesOutstanding if available. Add investments only when appropriate.</p>')+'</details></section>'
+}
+
 function dcf(){
- return '<div class="split"><section class="panel"><div class="flex between"><h2>Five-year assumptions</h2><button class="link" id="reset">Reset inputs</button></div><div class="inputs">'+labels.map((l,i)=>'<label>'+l+' (%)<input type="number" step="any" value="'+(a[i]??'')+'" data-a="'+i+'"></label>').join('')+'</div><small>Illustrative inputs. Only the default EBIT margin comes from the latest year. Net reinvestment includes capex less depreciation plus changes in operating working capital.</small></section><section class="panel valuation" id="ev"></section></div><div id="projections"></div>'
+ return bridgeForm()+'<div class="split"><section class="panel"><div class="flex between"><h2>'+caseNames[selected]+' · Five-year assumptions</h2><button class="link" id="reset">Reset all cases</button></div><div class="inputs">'+labels.map((l,i)=>'<label>'+l+' (%)<input type="number" step="any" value="'+(a[i]??'')+'" data-a="'+i+'"></label>').join('')+'</div><small>Illustrative inputs. Only the default EBIT margin comes from the latest year. Net reinvestment includes capex less depreciation plus changes in operating working capital.</small></section><section class="panel valuation" id="ev"></section></div><div id="projections"></div>'
 }
 function project(){
- const v=value(last[0],a)
- $('ev').innerHTML='<small>Enterprise value · USD</small><div class="big">'+money(v?.ev)+'</div>'+(v?pair('PV of cash flows',money(v.pv))+pair('PV of terminal value',money(v.tv))+pair('Terminal share',pct(v.tv/v.ev)):'Enter valid assumptions with WACC above terminal growth, positive revenue and positive forecast cash flow.')
+ const v=value(last[0],a),c=compare(last[0],a,bridge)
+ $('cases').innerHTML=cards()
+ $('basis').textContent=(data===apple&&bridge[3]===255.46?'Historical close · 26 Sep 2025. ':'Manual price input. ')+(c.equity==null&&v?'Enter non-negative cash and debt.':c.equity<0?'Negative equity. Check debt and assumptions.':c.perShare==null&&v?'Enter positive share count.':c.change==null&&v?'Enter a positive comparison price.':'No live quotes. Verify amounts before use.')
+ $('ev').innerHTML='<small>Enterprise value · USD</small><div class="big">'+money(v?.ev)+'</div>'+(v?pair('PV of cash flows',money(v.pv))+pair('PV of terminal value',money(v.tv))+pair('Terminal share',pct(v.tv/v.ev))+pair('Equity value',money(c.equity))+pair('Per share',usd(c.perShare))+pair('Upside / downside',pct(c.change)):'Enter valid assumptions with WACC above terminal growth, positive revenue and positive forecast cash flow.')
  $('projections').innerHTML=v?'<section class="panel"><h2>Cash flow forecast</h2>'+table(['USD millions','Year 1','Year 2','Year 3','Year 4','Year 5'],['Revenue','After-tax EBIT','Unlevered FCF','Present value'].map((n,i)=>[n,...v.years.map(y=>fmt(y[i]))]))+'</section><section class="panel"><h2>Enterprise value sensitivity</h2><small>Rows vary WACC. Columns vary perpetual growth. Invalid combinations are blank.</small>'+table(['WACC / growth',...offsets.map(o=>fmt(a[5]+o,2)+'%')],grid(last[0],a).map((row,i)=>[fmt(a[4]+offsets[i],2)+'%',...row.map((v,j)=>i===2&&j===2?'<mark>'+money(v)+'</mark>':money(v))]))+'</section><details><summary>Model method</summary><p>Sales grow at a constant rate. After-tax EBIT equals sales × EBIT margin × (1 − tax rate). Subtract net reinvestment to get unlevered free cash flow. Discount each year at WACC and add the present value of year 5 cash flow × (1 + terminal growth) / (WACC − terminal growth). This estimates enterprise value before the debt and cash bridge. Historical FCF uses operating cash flow less capex.</p></details>':''
 }
 function sources(){
@@ -69,9 +86,10 @@ document.addEventListener('click',e=>{
  if(!b)return
  if(b.dataset.tab!=null){active=+b.dataset.tab;render();$('tabs').scrollIntoView({block:'nearest'})}
  if(b.dataset.m!=null){metric=+b.dataset.m;render()}
- if(b.id==='reset'){a=assumptions(last);render()}
+ if(b.dataset.case!=null){selected=+b.dataset.case;a=cases[selected];render()}
+ if(b.id==='reset'){resetCases();render()}
 })
-$('content').oninput=e=>{if(e.target.dataset.a!=null){a[+e.target.dataset.a]=e.target.value===''?null:+e.target.value;project()}}
+$('content').oninput=e=>{if(e.target.dataset.b!=null){bridge[+e.target.dataset.b]=e.target.value===''?null:+e.target.value;project()}if(e.target.dataset.a!=null){a[+e.target.dataset.a]=e.target.value===''?null:+e.target.value;project()}}
 $('import').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return
@@ -97,7 +115,7 @@ $('search').onsubmit=async e=>{
  }catch{if(id===version)$('status').textContent='Lookup unavailable. Current company unchanged. Try importing SEC JSON.'}
 }
 $('export').onclick=()=>{
- const url=URL.createObjectURL(new Blob([workbook(sheets(data,a))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
+ const url=URL.createObjectURL(new Blob([workbook(sheets(data,a,cases,bridge,selected))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
  const el=document.createElement('a');el.download='FilingLens-'+data.symbol+'.xlsx';el.href=url;el.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
 }
 load(apple)

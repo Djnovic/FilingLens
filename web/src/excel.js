@@ -1,4 +1,4 @@
-import {value,grid,groups,ranges,names,labels,offsets} from './model.js'
+import {bridgeDefaults,bridgeLabels,caseNames,compare,scenarios,value,grid,groups,ranges,names,labels,offsets} from './model.js'
 // Minimal uncompressed ZIP with inline strings so imported text never executes as a formula.
 function zip(entries){
  const enc=new TextEncoder(),local=[],central=[]
@@ -17,7 +17,7 @@ function zip(entries){
  const count=Object.keys(entries).length
  return new Uint8Array([...local,...central,80,75,5,6,...nums([0,4],[count,2],[count,2],[central.length,4],[local.length,4],[0,2])])
 }
-export function sheets(data,a){
+export function sheets(data,a,cases=scenarios(a),bridge=bridgeDefaults(data),selection=1){
  const ys=data.years,rev=ys.at(-1).v[0],v=value(rev,a)
  const tabs={}
  groups.forEach((g,k)=>{
@@ -30,6 +30,12 @@ export function sheets(data,a){
   tabs.Sensitivity=[['WACC / growth (%)',...offsets.map(o=>o+a[5])],...grid(rev,a).map((r,i)=>[a[4]+offsets[i],...r])]
  }else tabs.DCF.push(['No valid valuation'])
  tabs.Sources=[['Metric','Period end','USD millions','Source','Filed','Form','SEC link'],...ys.flatMap(y=>y.sources.flatMap((s,i)=>s?[[names[i],y.end,y.v[i],s.tag,s.filed,s.form,s.url]]:[]))]
+ tabs.Scenarios=[['Scenario comparison',...caseNames],...labels.map((l,i)=>[l+' (%)',...cases.map(c=>c[i])]),
+  ...bridgeLabels.map((l,i)=>[l,bridge[i],bridge[i],bridge[i]]),
+  ...['ev','equity','perShare','change'].map((key,i)=>[['Enterprise value ($M)','Equity value ($M)','Value per share ($)','Upside / downside (%)'][i],...cases.map(c=>{
+    const n=compare(rev,c,bridge)[key]
+    return n==null?null:n*(key==='change'?100:1)
+  })]),['Selected case',caseNames[selection]],['Reference price',data.symbol==='AAPL'&&data.origin==='SEC snapshot'&&bridge[3]===255.46?'2025-09-26 close':'Manual input'],['Illustrative scenarios only']]
  return tabs
 }
 export function workbook(tabs){

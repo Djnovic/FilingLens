@@ -2,8 +2,10 @@ const cache=new Map()
 let next=0
 async function sec(url){
  const now=Date.now()
- if(now<next)await new Promise(r=>setTimeout(r,next-now))
- next=Date.now()+250
+ const slot=Math.max(now,next)
+ if(slot-now>1500)throw Error("Busy")
+ next=slot+250
+ if(slot>now)await new Promise(r=>setTimeout(r,slot-now))
  const res=await fetch(url,{headers:{'User-Agent':'FilingLens/1.0 (+https://github.com/Djnovic/FilingLens/issues)','Accept':'application/json'},signal:AbortSignal.timeout(18000)})
  if(!res.ok)throw Error('SEC response '+res.status)
  return res.json()

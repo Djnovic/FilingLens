@@ -2,6 +2,20 @@
 
 Analyse annual US GAAP figures, trace them to EDGAR and model enterprise value in a browser. The project includes a web app and a separate Python converter.
 
+[Open FilingLens](https://filinglens-djnovic.exoticbrush2048.chatgpt.site) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Request a feature](https://github.com/Djnovic/FilingLens/issues/new?template=feature.md)
+
+![Annual research dashboard showing Apple FY2021–25 results](docs/Overview.jpg)
+
+## Compare scenarios
+
+Open **DCF valuation**. Select Bear, Base or Bull to edit just that case. The shared equity bridge uses USD millions for cash, investments and claims, millions for shares and dollars for the reference price. Enter missing debt and price inputs for live searches. Check the share count against the security you are analysing.
+
+Equity value equals enterprise value plus cash and investments less debt and other claims. Divide by shares for the per-share estimate. Divide this estimate by the reference quote and subtract one to measure upside or downside. A negative equity result suppresses the per-share comparison.
+
+The Apple example uses the [September 26, 2025 close](https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/aapl_courtesy-pdf.pdf) and FY2025 period-end shares. Prices are manual. These hypothetical scenarios are for learning and sensitivity analysis.
+
+![Illustrative scenarios and shared equity inputs](docs/Scenarios.jpg)
+
 ## Run the web app
 
 Use Node.js 22 or newer. No npm dependencies or API key required. From the repository root run

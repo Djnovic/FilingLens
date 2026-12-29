@@ -1,0 +1,19 @@
+name: Publish FilingLens v1.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Djnovic/FilingLens'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish versioned source and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$GITHUB_SHA" --jq .content | base64 -d > notes.md
+          test -s notes.md
+          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FilingLens v1.1.0 — Scenario valuation" --notes-file notes.md

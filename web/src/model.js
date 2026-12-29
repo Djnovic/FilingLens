@@ -37,7 +37,10 @@ export function parse(data,symbol='JSON'){
   return map
  })
  if(!ends.size)throw Error('No supported annual USD 10-K figures found.')
- return {name:String(data.entityName||'Imported company').slice(0,120),symbol,origin:symbol==='JSON'?'Local import':'SEC Companyfacts',years:[...ends].sort().slice(-5).map(end=>{
+ const shareFact=(g.CommonStockSharesOutstanding?.units?.shares||[])
+  .filter(f=>['10-K','10-K/A'].includes(f.form)&&f.end===[...ends].sort().at(-1)&&!f.start&&dateOk(f.filed)&&Number.isFinite(f.val)&&f.val>0)
+  .sort((a,b)=>b.filed.localeCompare(a.filed))[0]
+ return {shares:shareFact?shareFact.val/1e6:null,name:String(data.entityName||'Imported company').slice(0,120),symbol,origin:symbol==='JSON'?'Local import':'SEC Companyfacts',years:[...ends].sort().slice(-5).map(end=>{
   const sources=maps.map(m=>m.get(end)??null)
   return {end,sources,v:complete(sources.map(s=>s?.val??null))}
  })}
@@ -60,3 +63,21 @@ export function value(revenue,inputs){
 }
 export const offsets=[-1,-.5,0,.5,1]
 export function grid(rev,a){return offsets.map(dw=>offsets.map(dg=>value(rev,[...a.slice(0,4),a[4]+dw,a[5]+dg])?.ev??null))}
+
+export const caseNames=['Bear','Base','Bull']
+export const bridgeLabels=['Cash + investments ($M)','Debt + other claims ($M)','Shares outstanding (M)','Reference price ($)']
+export function scenarios(base){
+ return [-1,0,1].map(k=>base.map((n,i)=>n==null?null:+(n+k*[2,2,0,0,-1,.5][i]).toFixed(4)))
+}
+export function bridgeDefaults(company){
+ if(company===apple)return [35934+18763+77723,7979+12350+78328,14773.26,255.46]
+ return [company.years.at(-1).v[4],null,company.shares??null,null]
+}
+export function compare(revenue,inputs,bridge){
+ const v=value(revenue,inputs)
+ const [cash,debt,shares,price]=bridge
+ const equity=v&&Number.isFinite(cash)&&cash>=0&&Number.isFinite(debt)&&debt>=0?v.ev+cash-debt:null
+ const perShare=equity!=null&&equity>=0&&Number.isFinite(shares)&&shares>0?equity/shares:null
+ const change=perShare!=null&&Number.isFinite(price)&&price>0?perShare/price-1:null
+ return {ev:v?.ev??null,equity,perShare,change}
+}
