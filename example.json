@@ -1,0 +1,292 @@
+{
+  "entityName": "FICTIONAL INDUSTRIES   /   SYNTHETIC SAMPLE",
+  "facts": {
+    "us-gaap": {
+      "RevenueFromContractWithCustomerExcludingAssessedTax": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 85000000,
+              "accn": "DEMO-0",
+              "start": "2023-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 104000000,
+              "accn": "DEMO-1",
+              "start": "2024-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 123000000,
+              "accn": "DEMO-2",
+              "start": "2025-01-01"
+            }
+          ]
+        }
+      },
+      "OperatingIncomeLoss": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 11000000,
+              "accn": "DEMO-0",
+              "start": "2023-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 16000000,
+              "accn": "DEMO-1",
+              "start": "2024-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 21000000,
+              "accn": "DEMO-2",
+              "start": "2025-01-01"
+            }
+          ]
+        }
+      },
+      "NetIncomeLoss": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 8000000,
+              "accn": "DEMO-0",
+              "start": "2023-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 11000000,
+              "accn": "DEMO-1",
+              "start": "2024-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 15000000,
+              "accn": "DEMO-2",
+              "start": "2025-01-01"
+            }
+          ]
+        }
+      },
+      "Assets": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 110000000,
+              "accn": "DEMO-0"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 124000000,
+              "accn": "DEMO-1"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 150000000,
+              "accn": "DEMO-2"
+            }
+          ]
+        }
+      },
+      "Liabilities": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 56000000,
+              "accn": "DEMO-0"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 60000000,
+              "accn": "DEMO-1"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 72000000,
+              "accn": "DEMO-2"
+            }
+          ]
+        }
+      },
+      "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 54000000,
+              "accn": "DEMO-0"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 64000000,
+              "accn": "DEMO-1"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 78000000,
+              "accn": "DEMO-2"
+            }
+          ]
+        }
+      },
+      "AssetsCurrent": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 43000000,
+              "accn": "DEMO-0"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 51000000,
+              "accn": "DEMO-1"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 65000000,
+              "accn": "DEMO-2"
+            }
+          ]
+        }
+      },
+      "LiabilitiesCurrent": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 25000000,
+              "accn": "DEMO-0"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 28000000,
+              "accn": "DEMO-1"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 33000000,
+              "accn": "DEMO-2"
+            }
+          ]
+        }
+      },
+      "NetCashProvidedByUsedInOperatingActivities": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 13000000,
+              "accn": "DEMO-0",
+              "start": "2023-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 18000000,
+              "accn": "DEMO-1",
+              "start": "2024-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 25000000,
+              "accn": "DEMO-2",
+              "start": "2025-01-01"
+            }
+          ]
+        }
+      },
+      "PaymentsToAcquirePropertyPlantAndEquipment": {
+        "units": {
+          "USD": [
+            {
+              "form": "10-K",
+              "filed": "2024-02-20",
+              "end": "2023-12-31",
+              "val": 4000000,
+              "accn": "DEMO-0",
+              "start": "2023-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2025-02-20",
+              "end": "2024-12-31",
+              "val": 6000000,
+              "accn": "DEMO-1",
+              "start": "2024-01-01"
+            },
+            {
+              "form": "10-K",
+              "filed": "2026-02-20",
+              "end": "2025-12-31",
+              "val": 7000000,
+              "accn": "DEMO-2",
+              "start": "2025-01-01"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
