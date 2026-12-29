@@ -1,10 +1,30 @@
 # FilingLens
 
-Turn one SEC Companyfacts JSON file into a two-sheet Excel review of up to five annual periods. Runs locally with Python 3.10+ and openpyxl. No API key or account required.
+Analyse annual US GAAP figures, trace them to EDGAR and model enterprise value in a browser. The project includes a web app and a separate Python converter.
 
-**Status** · Early prototype. Automated tests use synthetic data. Real issuer validation is pending.
+## Run the web app
 
-## Try it on macOS
+Use Node.js 22 or newer. No npm dependencies or API key required. From the repository root run
+
+```sh
+cd web
+npm test
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). Search for a ticker such as MSFT or enter a CIK. Use **Import JSON** for local SEC Companyfacts files, including the synthetic example.json at the repository root. Imported data stays in your browser. The server only queries SEC endpoints for lookups. Responses are cached in memory for up to an hour. If the feed is unavailable, the existing report remains in view.
+
+- Select a metric to change the chart. Statements cover selected annual items, with up to five periods and a separate ratio table.
+- Adjust six inputs in **DCF valuation**. Sales grow at a fixed rate. Unlevered FCF equals after-tax EBIT less net reinvestment. The terminal value uses perpetual growth below WACC. The output is enterprise value, before net debt or per-share adjustments. Inputs are illustrative. This simplified model is unsuitable for many financial institutions or loss-making companies.
+- **Export Excel** saves a snapshot of the inputs, results, historic figures and source references. The sensitivity sheet is included for valid valuations. Adjust assumptions in the app and re-export to recalculate.
+- **Sources** lists the documents used by metric. The initial AAPL view is a fixed FY2021–25 example transcribed from Apple’s [2021](https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm), [2023](https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm) and [2025](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm) 10-Ks. Search AAPL to request a fresh extract.
+
+For deployment, run `npm run build` from web. The generated dist/server/index.js exports a Worker-compatible fetch handler. Keep automated requests within the [SEC fair access rules](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data). Configure your own contact in the server user agent and enforce aggregate rate limits before running a shared instance.
+
+## Python converter on macOS
+
+This separate Python 3.10+ tool creates a two-sheet workbook from local JSON. Its tests use synthetic figures. Start in the repository root.
+
 
 Unzip the project. In Terminal, type `cd ` followed by a space, drag the extracted FilingLens folder into the window and press Return. Then run
 
