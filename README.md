@@ -2,11 +2,11 @@
 
 Explore Indian equities and annual US GAAP figures, trace them to EDGAR and model enterprise value in a browser. The project includes a web app and a separate Python converter.
 
-[Open FilingLens](https://filinglens-djnovic.exoticbrush2048.chatgpt.site) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Request a feature](https://github.com/Djnovic/FilingLens/issues/new?template=feature.md)
+[Open FilingLens](https://filinglens-xi.vercel.app) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Request a feature](https://github.com/Djnovic/FilingLens/issues/new?template=feature.md)
 
 ![Annual research dashboard showing Apple FY2021–25 results](docs/Overview.jpg)
 
-## [Open the Indian stock screener](https://filinglens-djnovic.exoticbrush2048.chatgpt.site/?market=india)
+## [Open the Indian stock screener](https://filinglens-xi.vercel.app/?market=india)
 
 Search across NSE and BSE by name, ticker, exchange code or ISIN. Use the SME filter or star a security to save it on this device. Choose the Indian market before entering a six-digit BSE code. You can also enter NSE:INFY, INFY.NS or INFY.BO directly in the top search box.
 
