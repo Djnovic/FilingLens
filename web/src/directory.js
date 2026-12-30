@@ -23,5 +23,5 @@ export async function directoryAPI(){
   })().finally(()=>refreshing=null)
   try{await refreshing}catch{}
  }
- return Response.json(directory||bundledDirectory,{headers:{'Cache-Control':'public, max-age=3600'}})
+ return Response.json(directory||{time:0,rows:[]},{headers:{'Cache-Control':directory?'public, max-age=3600, s-maxage=3600, stale-while-revalidate=43200':'no-store'}})
 }

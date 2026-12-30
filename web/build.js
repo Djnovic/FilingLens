@@ -3,7 +3,7 @@ const src=f=>read('src/'+f,'utf8')
 const html=src('index.html').replace('/*APP*/',()=>['model.js','india.js','excel.js','market.js','ui.js'].map(f=>src(f).replace(/^import .*$/gm,'').replaceAll('export ','')).join('\n;\n'))
 let snapshot={time:0,rows:[]}
 try{snapshot=JSON.parse(read('directory.json','utf8'))}catch{}
-const server='const bundledDirectory='+JSON.stringify(snapshot)+';\n'+src('directory.js')+'\n'+src('model.js')+'\n'+src('server.js')+'\nconst html='+JSON.stringify(html)+`
+const server='const bundledDirectory='+JSON.stringify(snapshot)+';\n'+src('directory.js')+'\n'+src('model.js')+'\n'+src('server.js').replace(/^import .*$/gm,'')+'\nconst html='+JSON.stringify(html)+`
 export default {async fetch(req){
  const u=new URL(req.url)
  if(u.pathname==='/directory')return directoryAPI()
@@ -16,4 +16,9 @@ write('dist/server/index.js',server)
 if(process.argv.includes('--site')){
  mkdirSync('dist/.openai',{recursive:true})
  write('dist/.openai/hosting.json',read('.openai/hosting.json'))
+}
+
+if(process.argv.includes('--vercel')){
+ mkdirSync('../public',{recursive:true})
+ write('../public/index.html',html.replace("fetch('/api?q=", "fetch('/api/filings?q=").replace("fetch('/directory')","fetch('/api/directory')"))
 }

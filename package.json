@@ -1,0 +1,10 @@
+{
+  "name": "filinglens",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "build": "cd web && node build.js --vercel",
+    "test": "node --test web/test.mjs vercel.test.mjs"
+  }
+}

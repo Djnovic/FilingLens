@@ -1,3 +1,4 @@
+import {parse} from './model.js'
 const cache=new Map()
 let next=0
 async function sec(url){

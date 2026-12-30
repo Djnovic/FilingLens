@@ -28,6 +28,10 @@ The Apple example uses the [September 26, 2025 close](https://www.sec.gov/Archiv
 
 ![Illustrative scenarios and shared equity inputs](docs/Scenarios.jpg)
 
+## Deploy on Vercel
+
+Import Djnovic/FilingLens at the repository root. Use the Other framework preset and leave build and output settings at their repository defaults. No environment variables are needed for the demo. Run `npm test` at the root to test the Vercel build and the web model. The static dashboard calls /api/filings for SEC data and /api/directory for the Indian exchange directory. Test both endpoints after deployment because data providers can limit requests by region or host.
+
 ## Run the web app
 
 Use Node.js 22 or newer. No npm dependencies or API key required. From the repository root run
