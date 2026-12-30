@@ -1,5 +1,12 @@
 # FilingLens releases
 
+## v1.4.0 · US screener and filing comparisons
+
+- Add a dark default theme with a remembered light option, interactive charts and print styles.
+- Search 10,304 SEC symbols, screen company figures and export matches. Inspect annual changes and source links.
+- Include a reproducible filing pack and tests for coverage, units and source identity.
+- Add a public author page, metadata and sitemap.
+
 ## v1.3.0 · Peer comparison and reverse DCF
 
 - Rank same-currency reports, inspect filing sources and export peer metrics to Excel.

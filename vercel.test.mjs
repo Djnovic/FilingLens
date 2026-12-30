@@ -57,3 +57,39 @@ test('Wide screen workbooks use Excel coordinates beyond Z',()=>{
  const book=workbook({Listings:[Array(30).fill('Metric')]})
  assert.ok(Buffer.from(book).includes('r="AD1"'))
 })
+
+import {annualReport,stats} from './web/src/us.js'
+import {gunzipSync} from 'node:zlib'
+const bulk=k=>JSON.parse(gunzipSync(readFileSync('web/data/'+k+'.gz')))
+test('SEC market directory and annual statements retain filing identity and correct units',()=>{
+ const rows=bulk('issuers'),pack=bulk('annual')
+ assert.ok(rows.length>10000)
+ assert.equal(new Set(rows.map(r=>r[2])).size,rows.length)
+ const byCik=new Map(rows.map(r=>[r[0],r]))
+ assert.ok(Object.keys(pack[1]).length>5000)
+ for(const [id,record] of Object.entries(pack[1])){
+  assert.ok(byCik.has(+id))
+  const d=annualReport(byCik.get(+id),pack)
+  const [end,sales,net,margin,fcf]=stats(record),y=d.years.at(-1)
+  assert.equal(y.end,end)
+  assert.equal(y.v[0],sales)
+  assert.equal(y.v[3],net)
+  if(sales>0&&net!=null)assert.ok(Math.abs(y.v[18]-margin)<1e-7)
+  if(fcf!=null)assert.ok(Math.abs(y.v[15]-fcf)<1e-6)
+  for(const year of d.years){
+   assert.ok(year.v.every(x=>x==null||Number.isFinite(x)))
+   for(const s of year.sources)if(s){
+    assert.ok(s.tag&&s.url.includes('/edgar/data/'+id+'/'))
+    assert.ok(year.end<=s.filed)
+   }
+  }
+ }
+})
+test('Dark-first build contains public attribution and crawl assets',()=>{
+ const html=readFileSync('public/index.html','utf8')
+ assert.match(html,/FilingLens by Djnovic/)
+ assert.match(html,/color-scheme:dark/)
+ assert.match(html,/application\/ld\+json/)
+ assert.match(readFileSync('public/robots.txt','utf8'),/sitemap.xml/)
+ assert.match(readFileSync('public/sitemap.xml','utf8'),/filinglens-xi.vercel.app/)
+})

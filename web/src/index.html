@@ -1,4 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FilingLens · Equity research</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FilingLens by Djnovic | Free US &amp; India Stock Research</title>
+<meta name="description" content="Free equity research by Djnovic. Screen US and Indian stocks, compare SEC filings, model cash flows and export Excel workbooks without an account.">
+<meta name="author" content="Djnovic"><link rel="canonical" href="https://filinglens-xi.vercel.app/">
+<meta property="og:title" content="FilingLens by Djnovic · Free equity research"><meta property="og:type" content="website"><meta property="og:url" content="https://filinglens-xi.vercel.app/">
+<meta property="og:description" content="Research US and Indian equities using source-linked figures, peer comparisons and reverse DCF.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"FilingLens","url":"https://filinglens-xi.vercel.app/","applicationCategory":"FinanceApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Djnovic","url":"https://github.com/Djnovic"}}</script>
+<script>try{if(localStorage.getItem('lensTheme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6f2;color:#252224;font:14px/1.5 Arial,sans-serif;--wine:#752a43;--muted:#706e6c;--edge:#e3e0db;font-variant-numeric:tabular-nums}
 header{background:#fff;border-bottom:1px solid var(--edge)}.wrap,main{max-width:1240px;margin:auto;padding:0 4%}
@@ -49,18 +56,24 @@ input,select,textarea{min-width:0}#q{padding-right:55px}
  #priceBar{font-size:13px}.bridge label,.inputs label{min-width:0}
 }
 main:has(#explore:not([hidden])) :is(#tools,#report,#priceBar){display:none}
-</style></head><body>
-<header><div class="wrap"><div class="brand flex"><svg width="32" height="34" viewBox="0 0 32 34" fill="#752a43"><path d="M2 10L28 1V8L2 17ZM2 20L22 13V20L2 27ZM2 30L13 26V33H2Z"/></svg>FilingLens</div>
-<form id="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#72686c" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input aria-label="Ticker or CIK" id="q" placeholder="Search ticker or CIK, e.g. MSFT" maxlength="10" required><button aria-label="Run search">↵</button></form>
-<a href="https://github.com/Djnovic/FilingLens" target="_blank" rel="noopener">GitHub ↗</a><button id="import">↑ &nbsp; SEC JSON</button><input id="file" type="file" accept=".json" hidden></div></header>
-<main><section class="markets">
-<button class="active" id="us">US filings</button><button id="india">India · NSE &amp; BSE</button><button id="browse">Stock screener</button>
-<button class="push" id="connect">Market data</button></section>
+/*THEME*/</style></head><body>
+<header><div class="wrap"><div class="brand flex"><svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#ffd084"/><path stroke="#141619" stroke-width="3.3" d="M9 27V10H28M15 27V16H25M21 27V22H26"/></svg><div>FilingLens<a href="https://github.com/Djnovic">by Djnovic</a></div></div>
+<form id="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#72686c" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input aria-label="Find a company, ticker or CIK" autocomplete="off" id="q" placeholder="Search company, ticker or CIK" maxlength="100" required><button aria-label="Run search">Search</button></form>
+<button id="theme" aria-label="Switch between light and dark themes"><span class="sun">☀ &nbsp;Light</span><span class="moon">☾ &nbsp;Dark</span></button></div></header>
+<main><section class="markets"><button id="home">Workspace</button><button id="us">US stocks</button><button id="india">India<span class="wide"> · NSE / BSE</span></button>
+<button class="push" id="import"><span class="wide">Import </span>SEC JSON</button><input type="file" accept=".json" id="file" hidden><button id="connect">Data<span class="wide"> settings</span></button></section>
 <div id="quick" aria-label="Annual report shortcuts"></div><section id="options" class="panel" hidden><h2>Market data</h2>
-<p>Automatic quotes use Twelve Data in your browser. The public demo covers trial symbols such as AAPL and INFY. Other symbols and financials depend on your plan. Quotes may be delayed.</p>
+<p>FilingLens is free. SEC data, built-in reports, watchlists, valuation and exports need no key. Optional quotes and extra fundamentals use your own Twelve Data plan and may be delayed.</p>
 <div class="flex filters"><input type="password" id="apiKey" autocomplete="off" placeholder="Your Twelve Data key" aria-label="Twelve Data API key"><button id="apply">Use for this tab</button><button id="forget">Clear key</button><a href="https://twelvedata.com" target="_blank" rel="noopener">Provider ↗</a></div>
 <small id="keyInfo">Keys are held in memory and sent only to Twelve Data. Local files stay in your browser.</small></section>
-<section id="explore" class="panel" hidden>
+<section id="usa" class="panel" hidden>
+<div class="flex between"><h2>US stocks</h2><button id="usClose" class="link">Close ×</button></div>
+<p class="muted" id="usInfo">Loading SEC directory…</p>
+<div class="flex filters"><input type="search" id="findUS" aria-label="Filter US stocks" placeholder="Issuer, symbol or CIK"><select id="exchangeUS" aria-label="Exchange"><option value="">All markets</option><option>Nasdaq</option><option>NYSE</option><option>OTC</option><option>CBOE</option><option>TXSE</option></select>
+<select id="scopeUS" aria-label="Report availability"><option value="">All listings</option><option value="annual">Annual figures</option><option value="star">Watchlist</option></select><input id="minSales" type="number" aria-label="Minimum sales in USD millions" placeholder="Min sales ($M)"><input type="number" id="minMargin" aria-label="Minimum net margin percent" placeholder="Min margin %"><label><input type="checkbox" id="positiveCash"> Positive FCF</label><label><input type="checkbox" id="singleUS"> One per CIK</label><button id="usExport" disabled>Export matches ↓</button></div>
+<small>SEC ticker directory, including foreign issuers and multiple share classes. Selected US GAAP reports filed July 2025 – September 2026, plus individual Companyfacts snapshots. Check each fiscal year. EDGAR links are available for every issuer. A dash means unavailable.</small>
+<div id="usRecord" class="notice" hidden></div><div id="usTable"></div><div class="flex between"><button id="usPrev">← Prev</button><span id="usPage" aria-live="polite"></span><button id="usNext">Next →</button></div></section>
+<section id="explore"  class="panel" hidden>
 <div class="flex between"><h2>Indian equities</h2><button class="link" id="closeList">Close ×</button></div>
 <div id="count" class="muted"></div>
 <div class="flex filters" style="margin:15px 0"><input id="filter" placeholder="Name, symbol, ISIN or BSE code" aria-label="Filter stocks"><select id="board" aria-label="Exchange"><option value="">Both exchanges</option><option>NSE</option><option>BSE</option><option>SME</option></select><button id="starred">☆ Watchlist</button><button id="upload">Import Screener CSV</button><input type="file" accept=".csv,.tsv" id="csvFile" hidden></div>
@@ -70,8 +83,8 @@ main:has(#explore:not([hidden])) :is(#tools,#report,#priceBar){display:none}
 <div id="status" role="status" class="notice"></div>
 <div id="tools" hidden><div class="flex between"><h2 id="stock"></h2><span id="external"></span></div>
 <div id="metricsFromCsv"></div><details id="pasteBox"><summary>Paste annual financial tables from Screener</summary><p>Copy the annual Profit &amp; Loss table including its year headings, then paste below. Add Balance Sheet and Cash Flows the same way. Use one reporting basis throughout, in ₹ crore. No quarterly or TTM columns are needed.</p><textarea id="paste" placeholder="Paste from your browser or spreadsheet"></textarea><button id="parseTable">Add annual table</button></details></div>
-<div class="flex" id="priceBar"></div><div id="report"><div class="flex between top"><div><div class="eyebrow">Equity research &nbsp; / &nbsp; Annual reports</div><div class="flex"><h1 id="company"></h1><span class="chip" id="symbol"></span></div><div class="muted" id="meta"></div></div>
-<button class="primary flex" id="export"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>Export Excel</button></div>
+<div class="flex" id="priceBar"></div><div id="report"><div class="flex between top"><div><div class="eyebrow">Annual research</div><div class="flex"><h1 id="company"></h1><span class="chip" id="symbol"></span></div><div class="muted" id="meta"></div></div>
+<div class="flex actions"><button id="print">Print / PDF</button><button class="primary flex" id="export"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>Export Excel</button></div></div>
 <nav id="tabs"></nav><div id="content"></div>
-<footer class="flex between"><span>FilingLens &nbsp; / &nbsp; Selected financial figures. Verify against the original filings.</span><button class="link" id="restore">Load Apple FY2025 example ↺</button></footer></div>
-</main><script type="module">/*APP*/</script></body></html>
+<footer class="flex between"><span>Check selected financial figures against the original filings.</span><button class="link" id="restore">Load Apple FY2025 example ↺</button></footer></div>
+<section id="credit"><span><b>FilingLens by <a href="https://github.com/Djnovic">Djnovic</a></b> · Free US and Indian equity research. No account required.</span><a href="/about.html">About FilingLens</a><a href="https://github.com/Djnovic/FilingLens">Source on GitHub ↗</a></section></main><script type="module">/*APP*/</script></body></html>

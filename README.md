@@ -1,4 +1,6 @@
-# FilingLens
+# FilingLens by Djnovic
+
+Free stock research without an account. [About FilingLens](https://filinglens-xi.vercel.app/about.html) · [US screener](https://filinglens-xi.vercel.app/?market=us)
 
 Explore Indian equities and annual US GAAP figures, trace them to EDGAR and model enterprise value in a browser. The project includes a web app and a separate Python converter.
 
@@ -11,10 +13,13 @@ Explore Indian equities and annual US GAAP figures, trace them to EDGAR and mode
 - **Compare** ranks reports in the same currency. Check the fiscal year and source before drawing comparisons across businesses. Save a report in the current tab to compare your imports. Export Excel includes a Peers sheet.
 - **Reverse DCF** solves for constant five-year sales growth at the selected reference price. It retains the selected operating assumptions and equity bridge. Results outside −90% to +100% are suppressed.
 - **India** can collapse duplicate ISINs after filtering, preferring NSE. Export matches saves all pages. Built-in reports cover three companies. Directory membership alone provides no fundamentals.
-- **US** search tries EDGAR. If unavailable, 12 issuers have dated annual snapshots with per-figure links. Shortcuts load archived figures directly. The initial Apple FY2025 example retains a historical price for the sample valuation. Select AAPL for the newer archive.
+- **US stocks** includes the full [SEC exchange ticker file](https://www.sec.gov/files/company_tickers_exchange.json) used for this release. 10,304 symbols map to 7,930 registrants, including share classes and foreign issuers. Use One per CIK to deduplicate. Filter by sales, margin and positive free cash flow or export the matches.
+- **Coverage** includes selected annual figures for 5,273 registrants. The pack uses 2025 Q3 through 2026 Q3 [SEC financial statement datasets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets). It retains up to three years from the latest eligible annual filing, using US GAAP, USD, non-segment figures. No quarterly estimates. Some companies report different tags or accounting standards. Productive asset purchases can be broader than PP&E. Check the date and the linked filing for every figure.
+- **What changed** compares the last two available annual periods and links to the underlying filings. Twelve individual Companyfacts archives can override the bulk pack for the same or a newer fiscal year. Use Sources to request live EDGAR figures. The optional Apple FY2025 example includes a historical reference price.
+- **Rebuild US data** with `python web/pack_us.py /path/to/input` at the repository root. Supply company_tickers_exchange.json and the quarterly ZIPs named YYYYqN.zip. Check counts and dates before publishing. This is a versioned snapshot, not a scheduled refresh.
 - **Maintainers** can regenerate the archive from a local folder of SEC Companyfacts files named TICKER.json with `node web/pack.mjs /path/to/folder`. Check ticker identities, source links, annual periods and totals before publishing. Run `npm test` at the root.
 
-![Annual research dashboard showing Apple FY2021–25 results](docs/Overview.jpg)
+![Annual research dashboard showing Apple FY2022–26 results](docs/Dark.png)
 
 ## [Open the Indian stock screener](https://filinglens-xi.vercel.app/?market=india)
 
@@ -25,8 +30,8 @@ The instrument directory uses [Upstox instrument files](https://upstox.com/devel
 - [Screener CSV](https://support.screener.in/article/28-export-screen-results) imports preserve all columns locally. Include NSE Code, BSE Code or ISIN for accurate matching. Click a header to sort, then combine numeric thresholds with **Add filter**. CSV prices are marked undated unless an ISO date is provided.
 - For a listing without data, copy the annual table from the company page with its month/year headers. Paste tab-separated rows in INR crore. Add annual balance sheet and cash flow tables in the same reporting basis. Quarterly and TTM values are excluded. Check the resulting line items. Missing fields stay blank.
 - Infosys, TCS and Reliance have two-year FY2025–26 snapshots from company publications. See Sources for assumptions. The model converts crore to INR millions and uses shares in millions. Check the treatment of deposits, leases, exceptional expenses and minority interests.
-- [Twelve Data](https://support.twelvedata.com/en/articles/5335783-trial) trial quotes are available for selected tickers. Quotes are requested on ticker lookup and refresh, and may be delayed. Other symbols and annual fundamentals need a suitable provider plan. The optional key stays in tab memory and goes directly to the provider. Never commit API keys. Mixed currencies are rejected.
-- Imported data stays in the tab. Clicking a matched listing requests its quote from Twelve Data. Searching US tickers requests financial statements through the server. Export before closing the page.
+- [Twelve Data](https://support.twelvedata.com/en/articles/5335783-trial) trial quotes are available for selected tickers. Quotes can be requested via Data settings, and may be delayed. Other symbols and annual fundamentals need a suitable provider plan. The optional key stays in tab memory and goes directly to the provider. Never commit API keys. Mixed currencies are rejected.
+- Imported data stays in the tab. With an active key, selecting a matched listing may request a quote from Twelve Data. US searches use local snapshots first. Live checks use the server. Export before closing the page.
 
 ## Compare scenarios
 
@@ -57,7 +62,7 @@ Open [localhost:3000](http://localhost:3000). Search for a ticker such as MSFT o
 - Select a metric to change the chart. Statements cover selected annual items, with up to five periods and a separate ratio table.
 - Adjust six inputs in **DCF valuation**. Sales grow at a fixed rate. Unlevered FCF equals after-tax EBIT less net reinvestment. The terminal value uses perpetual growth below WACC. The output is enterprise value, before net debt or per-share adjustments. Inputs are illustrative. This simplified model is unsuitable for many financial institutions or loss-making companies.
 - **Export Excel** saves a snapshot of the inputs, results, historic figures and source references. The sensitivity sheet is included for valid valuations. Adjust assumptions in the app and re-export to recalculate.
-- **Sources** lists the documents used by metric. The initial AAPL view is a fixed FY2021–25 example transcribed from Apple’s [2021](https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm), [2023](https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm) and [2025](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm) 10-Ks. Search AAPL to request a fresh extract.
+- **Sources** lists the documents used by metric. The optional FY2025 AAPL view is a fixed FY2021–25 example transcribed from Apple’s [2021](https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm), [2023](https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm) and [2025](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm) 10-Ks. Search AAPL to request a fresh extract.
 
 Run `node snapshot.js` from web to bundle a directory fallback before building. For deployment, run `npm run build` from web. The generated dist/server/index.js exports a Worker-compatible fetch handler. Keep automated requests within the [SEC fair access rules](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data). Configure your own contact in the server user agent and enforce aggregate rate limits before running a shared instance.
 

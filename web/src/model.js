@@ -92,7 +92,8 @@ export function archived(query){
   const sources=items.map(s=>s?{val:s[0],url:pool[s[1]],tag:pool[s[2]],filed:pool[s[3]],form:pool[s[4]]}:null)
   return {end,sources,v:complete(sources.map(s=>s?.val??null))}
  })
- return {name,shares,cik:out[symbol][0],symbol:query==='GOOG'?query:symbol,years,origin:'SEC archive · latest filing '+years.flatMap(y=>y.sources.map(s=>s?.filed||'')).sort().at(-1)}
+ const defaults=symbol==='AAPL'&&years.at(-1).end==='2026-09-26'?{inputs:[36305+20417+80213,1997+9906+68208,shares,null],appleBridge:true}:{}
+ return {...defaults,name,shares,cik:out[symbol][0],symbol:query==='GOOG'?query:symbol,years,origin:'SEC archive · latest filing '+years.flatMap(y=>y.sources.map(s=>s?.filed||'')).sort().at(-1)}
 }
 // Constant operating assumptions make EV proportional to each positive power of revenue growth.
 export function impliedGrowth(rev,inputs,bridge){

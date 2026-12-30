@@ -11,10 +11,12 @@ const localLabel=l=>l.replaceAll('$',sign())
 const price=n=>n==null?'—':sign()+fmt(n,2)
 const stamp=()=>manual?'Manual input':quote?quote.source+' · '+quote.date:data===apple?'Historical close · 26 Sep 2025':'No reference quote'
 function market(m){
+ $('usa').hidden=true;$('usRecord').hidden=true
+
  mode=m
  $('india').classList.toggle('active',m==='IN')
  $('us').classList.toggle('active',m==='US')
- $('q').placeholder=m==='IN'?'Search NSE or BSE by company, code or ticker':'Search US ticker or CIK, e.g. MSFT'
+ $('q').placeholder=m==='IN'?'Search NSE or BSE by company, code or ticker':'Search company, ticker or CIK'
  $('q').maxLength=80
 }
 let loading
@@ -28,6 +30,7 @@ async function directoryReady(){
  await loading
 }
 function openList(term=''){
+ version++;$('status').textContent=''
  market('IN');$('explore').hidden=false;$('filter').value=term;page=0
  if(!directory.length)$('count').textContent='Loading exchange directory…'
  directoryReady().then(showList);$('filter').focus()
@@ -90,7 +93,7 @@ function priceInRupees(q){return '₹'+fmt(q.price,2)+' · '+q.source+' · '+q.d
 function quoteText(){
  const p=chosen?chosen[1]:data.symbol
  const currency=chosen?'₹':'$'
- $('priceBar').innerHTML='<b>'+esc(p)+'</b> '+(quote?currency+fmt(quote.price,2)+' · '+esc(quote.source)+' · '+esc(quote.date)+' · may be delayed':'Automatic price unavailable · check market access or use a manual price.')+' <button id="refresh">Refresh price</button>'
+ $('priceBar').innerHTML='<b>'+esc(p)+'</b> '+(quote?currency+fmt(quote.price,2)+' · '+esc(quote.source)+' · '+esc(quote.date)+' · may be delayed':'Price unavailable · check market access or use a manual price.')+' <button id="refresh">Refresh price</button>'
  $('refresh').onclick=()=>getPrice(true)
 }
 async function provider(endpoint,row){
@@ -121,7 +124,7 @@ function newView(){
  $('priceBar').hidden=false;quoteId++;quote=null;manual=false;chosen=null;$('tools').hidden=true;$('report').hidden=false;$('priceBar').textContent='';$('explore').hidden=true
 }
 function loadUS(d){
- newView();market('US');load(d);if(d!==apple&&d.symbol!=='JSON')getPrice()
+ newView();market('US');load(d);if(apiKey&&d!==apple&&d.symbol!=='JSON')getPrice()
 }
 async function openStock(r,imported=null){
  const selectedRow=csvData?.values.find(item=>item.row===r||r[4]&&item.row[4]===r[4])
@@ -142,7 +145,7 @@ async function openStock(r,imported=null){
  const preset=snapshot(r)
  if(preset){$('report').hidden=false;load(preset)}
  $('status').textContent=preset?'':'Looking for annual statements…'
- getPrice()
+ if(apiKey)getPrice();else if(quote)quoteText()
  if(!preset){
   let d=null
   if(apiKey&&r[0]!=='CSV'){
@@ -163,12 +166,13 @@ $('parseTable').onclick=()=>{
  version++;$('report').hidden=false;load(d);$('paste').value='';$('status').textContent='Annual rows loaded. Paste additional tables to merge by year.'
  }catch(e){$('status').textContent=e.message}
 }
-$('india').onclick=$('browse').onclick=()=>openList()
+$('india').onclick=()=>openList()
 $('closeList').onclick=()=>{
  $('explore').hidden=true
  market(chosen||isIndia()?'IN':'US')
 }
-$('us').onclick=()=>{version++;$('status').textContent='';$('q').value='';loadUS(apple);$('q').focus()}
+$('home').onclick=()=>{version++;$('explore').hidden=true;$('status').textContent='';market(chosen||isIndia()?'IN':'US');window.scrollTo(0,0)}
+$('print').onclick=()=>window.print()
 $('connect').onclick=()=>$('options').hidden=!$('options').hidden
 $('apply').onclick=()=>{
  apiKey=$('apiKey').value.trim();$('apiKey').value=''
