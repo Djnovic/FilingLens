@@ -1,5 +1,14 @@
 # FilingLens releases
 
+## v1.2.0 · Indian equities
+
+- Search NSE and BSE listings, filter by SME series and maintain a browser-local watchlist.
+- Load Screener CSV files, combine numeric filters and paste annual tables by fiscal year.
+- Compare per-share estimates against dated quotes where provider coverage allows.
+- Export INR workbooks and view source notes. Includes company-report examples for Infosys, Reliance and TCS.
+
+Directory coverage is broader than provider coverage. A compatible market-data plan or user-supplied figures are required for many companies.
+
 ## v1.1.0 · Scenario valuation
 
 - Compare bear, base and bull DCF cases. Edit assumptions independently and reset all three in one click.

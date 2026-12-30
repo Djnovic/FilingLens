@@ -1,10 +1,22 @@
 # FilingLens
 
-Analyse annual US GAAP figures, trace them to EDGAR and model enterprise value in a browser. The project includes a web app and a separate Python converter.
+Explore Indian equities and annual US GAAP figures, trace them to EDGAR and model enterprise value in a browser. The project includes a web app and a separate Python converter.
 
 [Open FilingLens](https://filinglens-djnovic.exoticbrush2048.chatgpt.site) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Request a feature](https://github.com/Djnovic/FilingLens/issues/new?template=feature.md)
 
 ![Annual research dashboard showing Apple FY2021–25 results](docs/Overview.jpg)
+
+## [Open the Indian stock screener](https://filinglens-djnovic.exoticbrush2048.chatgpt.site/?market=india)
+
+Search across NSE and BSE by name, ticker, exchange code or ISIN. Use the SME filter or star a security to save it on this device. Choose the Indian market before entering a six-digit BSE code. You can also enter NSE:INFY, INFY.NS or INFY.BO directly in the top search box.
+
+The instrument directory uses [Upstox instrument files](https://upstox.com/developer/api-documentation/instruments/). Counts cover selected equity series and can include multiple listings per company. They do not imply full financial statement coverage. Source files can change, and inactive or suspended securities can be absent.
+
+- [Screener CSV](https://support.screener.in/article/28-export-screen-results) imports preserve all columns locally. Include NSE Code, BSE Code or ISIN for accurate matching. Click a header to sort, then combine numeric thresholds with **Add filter**. CSV prices are marked undated unless an ISO date is provided.
+- For a listing without data, copy the annual table from the company page with its month/year headers. Paste tab-separated rows in INR crore. Add annual balance sheet and cash flow tables in the same reporting basis. Quarterly and TTM values are excluded. Check the resulting line items. Missing fields stay blank.
+- Infosys, TCS and Reliance have two-year FY2025–26 snapshots from company publications. See Sources for assumptions. The model converts crore to INR millions and uses shares in millions. Check the treatment of deposits, leases, exceptional expenses and minority interests.
+- [Twelve Data](https://support.twelvedata.com/en/articles/5335783-trial) trial quotes are available for selected tickers. Quotes are requested on ticker lookup and refresh, and may be delayed. Other symbols and annual fundamentals need a suitable provider plan. The optional key stays in tab memory and goes directly to the provider. Never commit API keys. Mixed currencies are rejected.
+- Imported data stays in the tab. Clicking a matched listing requests its quote from Twelve Data. Searching US tickers requests financial statements through the server. Export before closing the page.
 
 ## Compare scenarios
 
@@ -12,7 +24,7 @@ Open **DCF valuation**. Select Bear, Base or Bull to edit just that case. The sh
 
 Equity value equals enterprise value plus cash and investments less debt and other claims. Divide by shares for the per-share estimate. Divide this estimate by the reference quote and subtract one to measure upside or downside. A negative equity result suppresses the per-share comparison.
 
-The Apple example uses the [September 26, 2025 close](https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/aapl_courtesy-pdf.pdf) and FY2025 period-end shares. Prices are manual. These hypothetical scenarios are for learning and sensitivity analysis.
+The Apple example uses the [September 26, 2025 close](https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/aapl_courtesy-pdf.pdf) and FY2025 period-end shares. You can override automatic quotes. These hypothetical scenarios are for learning and sensitivity analysis.
 
 ![Illustrative scenarios and shared equity inputs](docs/Scenarios.jpg)
 
@@ -26,14 +38,14 @@ npm test
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Search for a ticker such as MSFT or enter a CIK. Use **Import JSON** for local SEC Companyfacts files, including the synthetic example.json at the repository root. Imported data stays in your browser. The server only queries SEC endpoints for lookups. Responses are cached in memory for up to an hour. If the feed is unavailable, the existing report remains in view.
+Open [localhost:3000](http://localhost:3000). Search for a ticker such as MSFT or enter a CIK. Use **Import JSON** for local SEC Companyfacts files, including the synthetic example.json at the repository root. Imported data stays in your browser. The server fetches SEC reports and Indian listing directories. Responses are cached in memory for up to an hour. If the feed is unavailable, the existing report remains in view.
 
 - Select a metric to change the chart. Statements cover selected annual items, with up to five periods and a separate ratio table.
 - Adjust six inputs in **DCF valuation**. Sales grow at a fixed rate. Unlevered FCF equals after-tax EBIT less net reinvestment. The terminal value uses perpetual growth below WACC. The output is enterprise value, before net debt or per-share adjustments. Inputs are illustrative. This simplified model is unsuitable for many financial institutions or loss-making companies.
 - **Export Excel** saves a snapshot of the inputs, results, historic figures and source references. The sensitivity sheet is included for valid valuations. Adjust assumptions in the app and re-export to recalculate.
 - **Sources** lists the documents used by metric. The initial AAPL view is a fixed FY2021–25 example transcribed from Apple’s [2021](https://www.sec.gov/Archives/edgar/data/320193/000032019321000105/aapl-20210925.htm), [2023](https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm) and [2025](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm) 10-Ks. Search AAPL to request a fresh extract.
 
-For deployment, run `npm run build` from web. The generated dist/server/index.js exports a Worker-compatible fetch handler. Keep automated requests within the [SEC fair access rules](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data). Configure your own contact in the server user agent and enforce aggregate rate limits before running a shared instance.
+Run `node snapshot.js` from web to bundle a directory fallback before building. For deployment, run `npm run build` from web. The generated dist/server/index.js exports a Worker-compatible fetch handler. Keep automated requests within the [SEC fair access rules](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data). Configure your own contact in the server user agent and enforce aggregate rate limits before running a shared instance.
 
 ## Python converter on macOS
 

@@ -44,3 +44,52 @@ test('case ordering, base inputs and export',()=>{
  assert.deepEqual(b,[132420,98657,14773.26,255.46])
  assert.deepEqual(sheets(apple,a).Scenarios[13].slice(1),vals)
 })
+
+import {snapshot,pasted,readQuote,importRows,csvQuote,fundamentals} from './src/india.js'
+import {directoryRows} from './src/directory.js'
+const small=['NSE','KCK','KCK INDUSTRIES LTD','','INE0J1E01027','SM']
+const infy=['BSE','INFY','Infosys','500209','INE009A01021','A']
+test('SME rows are eligible and bonds are excluded',()=>{
+ const row={segment:'NSE_EQ',trading_symbol:'KCK',instrument_type:'SM',isin:small[4],name:small[2]}
+ assert.deepEqual(directoryRows([row,{...row,instrument_type:'N1'}],'NSE'),[small])
+})
+test('CSV join by BSE code and NSE symbol, preserve unmatched companies',()=>{
+ const x=importRows('Name,BSE Code,NSE Code,Current Price\n"INFY, Limited",500209,,"1,234.56"\nKCK,,KCK,0\nOther,,,15',[infy,small])
+ assert.equal(x.values.length,3)
+ assert.equal(x.values[0].row,infy)
+ assert.equal(x.values[1].row,small)
+ assert.equal(x.values[2].row[0],'CSV')
+ assert.equal(csvQuote(x.headers,x.values[0].v).price,1234.56)
+ assert.equal(csvQuote(x.headers,x.values[1].v),null)
+})
+test('Do not mix currencies, exchanges or tickers',()=>{
+ const q={symbol:'INFY',currency:'INR',exchange:'NSE',close:'111',datetime:'2026-01-10'}
+ assert.equal(readQuote(q,'INFY','NSE').price,111)
+ assert.equal(readQuote(q,'INFY','BSE'),null)
+ assert.equal(readQuote(q,'INFY','US'),null)
+ assert.equal(readQuote(q,'INFY1','NSE'),null)
+})
+test('Annual INR crore tables merge by year, ignore TTM and derive EBIT',()=>{
+ const x=pasted(small,'\tMar 2024\tMar 2025\tTTM\nSales +\t90\t100\t120\nOperating Profit\t18\t20\t10\nDepreciation\t2\t4\t3')
+ const y=pasted(small,'\tMar 2025\nCash from Operating Activity +\t20\nFixed assets purchased\t-6',x)
+ assert.equal(y.years.length,2)
+ assert.equal(y.years[1].v[0],1000)
+ assert.equal(y.years[1].v[2],160)
+ assert.equal(y.years[1].v[15],140)
+ assert.equal(y.years[0].v[15],null)
+})
+test('Reject quarterly rows',()=>assert.throws(()=>pasted(small,'\tMar 2025\tJun 2025\nSales\t3\t2')))
+test('Indian workbook carries rupees and source date',()=>{
+ const company=snapshot(infy)
+ const tabs=sheets(company,a,scenarios(a),company.inputs,1,'Test · 2026-03-31')
+ assert.equal(tabs.DCF[0][1],'INR millions')
+ assert.equal(tabs['Income statement'][1][2],1786500)
+ assert.equal(tabs.Scenarios[16][1],'Test · 2026-03-31')
+ assert.ok(tabs.Scenarios[13][0].includes('₹'))
+})
+test('Provider mismatches are dropped even with a valid ticker',()=>{
+ const p={meta:{symbol:'KCK',currency:'INR',exchange:'NSE'},income_statement:[{fiscal_date:'2025-03-31',sales:10000000}]}
+ assert.equal(fundamentals(small,[p]).years[0].v[0],10)
+ p.meta.currency='USD'
+ assert.equal(fundamentals(small,[p]),null)
+})

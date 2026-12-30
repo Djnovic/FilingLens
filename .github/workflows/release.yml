@@ -1,4 +1,4 @@
-name: Publish FilingLens v1.1.0
+name: Publish FilingLens v1.2.0
 on:
   push:
     branches: [main]
@@ -16,4 +16,4 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$GITHUB_SHA" --jq .content | base64 -d > notes.md
           test -s notes.md
-          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FilingLens v1.1.0 — Scenario valuation" --notes-file notes.md
+          gh release create v1.2.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FilingLens v1.2.0 — Indian equities" --notes-file notes.md

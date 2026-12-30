@@ -17,7 +17,7 @@ function zip(entries){
  const count=Object.keys(entries).length
  return new Uint8Array([...local,...central,80,75,5,6,...nums([0,4],[count,2],[count,2],[central.length,4],[local.length,4],[0,2])])
 }
-export function sheets(data,a,cases=scenarios(a),bridge=bridgeDefaults(data),selection=1){
+export function sheets(data,a,cases=scenarios(a),bridge=bridgeDefaults(data),selection=1,reference=null){
  const ys=data.years,rev=ys.at(-1).v[0],v=value(rev,a)
  const tabs={}
  groups.forEach((g,k)=>{
@@ -35,7 +35,15 @@ export function sheets(data,a,cases=scenarios(a),bridge=bridgeDefaults(data),sel
   ...['ev','equity','perShare','change'].map((key,i)=>[['Enterprise value ($M)','Equity value ($M)','Value per share ($)','Upside / downside (%)'][i],...cases.map(c=>{
     const n=compare(rev,c,bridge)[key]
     return n==null?null:n*(key==='change'?100:1)
-  })]),['Selected case',caseNames[selection]],['Reference price',data.symbol==='AAPL'&&data.origin==='SEC snapshot'&&bridge[3]===255.46?'2025-09-26 close':'Manual input'],['Illustrative scenarios only']]
+  })]),['Selected case',caseNames[selection]],['Reference price',reference||(data.symbol==='AAPL'&&data.origin==='SEC snapshot'&&bridge[3]===255.46?'2025-09-26 close':'Manual input')],['Illustrative scenarios only']]
+ if(data.currency==='INR'){
+  for(const rows of Object.values(tabs))for(const row of rows){
+   if(typeof row[0]==='string')row[0]=row[0].replaceAll('USD millions','INR millions').replaceAll('$','₹')
+  }
+  tabs.Sources[0][2]='INR millions';tabs.Sources[0][6]='Source link'
+  tabs.Sources.push(['Basis',data.note])
+  tabs.DCF[0][1]='INR millions'
+ }
  return tabs
 }
 export function workbook(tabs){
