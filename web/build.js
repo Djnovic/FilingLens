@@ -38,6 +38,7 @@ if(process.argv.includes('--vercel')){
  pdfFiles('../public')
  write('../public/about.html',src('about.html').replace('/*THEME*/',()=>src('theme.css')))
  write('../public/icon.svg',src('icon.svg'))
+ write('../public/googlef0700b13327aefe7.html','google-site-verification: googlef0700b13327aefe7.html')
  write('../public/robots.txt','User-agent: *\nAllow: /\nSitemap: https://filinglens-xi.vercel.app/sitemap.xml\n')
  write('../public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://filinglens-xi.vercel.app/</loc></url><url><loc>https://filinglens-xi.vercel.app/about.html</loc></url></urlset>')
  write('../public/index.html',html.replace("fetch('/api?q=", "fetch('/api/filings?q=").replace("fetch('/directory')","fetch('/api/directory')"))
