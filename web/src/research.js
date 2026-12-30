@@ -5,7 +5,7 @@ const featured=[
  ['NSE','TCS','Tata Consultancy Services','','INE467B01029','EQ'],
  ['NSE','RELIANCE','Reliance Industries','','INE002A01018','EQ']
 ]
-const peerKey=d=>[d.currency||'USD',d.symbol,d.symbol==='JSON'?d.name:''].join('|')
+const peerKey=d=>[d.bulk?'SEC':'',d.currency||'USD',d.symbol,d.symbol==='JSON'?d.name:''].join('|')
 let peerOrder=2,descending=true,peerSet=[]
 function peers(){
  const pool=new Map()
@@ -46,7 +46,7 @@ function openReport(d,source=false){
  version++
  if(d!==data){
   newView()
-  market(d.currency==='INR'?'IN':'US')
+  market(d.currency==='INR'&&!d.bulk?'IN':'US')
   load(d)
  }
  $('explore').hidden=true

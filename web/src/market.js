@@ -4,13 +4,14 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 let watch=new Set()
 try{watch=new Set(JSON.parse(localStorage.getItem('lensWatch')||'[]'))}catch{}
 const stockId=r=>r[0]+'-'+(r[4]||r[1]||r[2])
-const isIndia=()=>data?.currency==='INR'
-const sign=()=>isIndia()?'₹':'$'
-const unit=()=>isIndia()?'INR':'USD'
+const isIndia=()=>data?.currency==='INR'&&!data.bulk
+const sign=()=>unit()==='INR'?'₹':unit()==='USD'?'$':unit()+' '
+const unit=()=>data?.currency||'USD'
 const localLabel=l=>l.replaceAll('$',sign())
 const price=n=>n==null?'—':sign()+fmt(n,2)
 const stamp=()=>manual?'Manual input':quote?quote.source+' · '+quote.date:data===apple?'Historical close · 26 Sep 2025':'No reference quote'
 function market(m){
+ $('reader').hidden=true
  $('usa').hidden=true;$('usRecord').hidden=true
 
  mode=m
@@ -103,6 +104,7 @@ async function provider(endpoint,row){
  return r.json()
 }
 async function getPrice(force=false){
+ if(!chosen&&data.ifrs){$('priceBar').textContent='Enter a price and share count on the same currency and share basis in DCF valuation.';return}
  const id=++quoteId,r=chosen||['US',data.symbol]
  if(r[0]==='CSV'&&quote){$('priceBar').textContent=priceInRupees(quote);return}
  if(r[0]==='CSV'||r[1]==='JSON'||/^\d+$/.test(r[1])&&r[0]==='US'){$('priceBar').textContent='No matched ticker. Enter a price in DCF valuation.';return}

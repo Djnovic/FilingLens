@@ -1,10 +1,18 @@
 # FilingLens by Djnovic
 
+[FilingLens by Djnovic](https://filinglens-xi.vercel.app/) is an independent open-source equity research tool created by [Djnovic](https://github.com/Djnovic). This repository and the Vercel site are separate from filinglens.io.
+
 Free stock research without an account. [About FilingLens](https://filinglens-xi.vercel.app/about.html) · [US screener](https://filinglens-xi.vercel.app/?market=us)
 
-Explore Indian equities and annual US GAAP figures, trace them to EDGAR and model enterprise value in a browser. The project includes a web app and a separate Python converter.
+Explore Indian equities and annual US GAAP and IFRS figures, trace them to EDGAR and model enterprise value in a browser. The project includes a web app and a separate Python converter.
 
 [Open FilingLens](https://filinglens-xi.vercel.app) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Request a feature](https://github.com/Djnovic/FilingLens/issues/new?template=feature.md)
+
+## [Filing reader](https://filinglens-xi.vercel.app/?view=reader)
+
+Review one report or compare two in your own browser. Import text-based PDFs, TXT or Markdown, or paste plain text. Try the fictional example to see numeric changes. Select a source to review its PDF page or text section. Export filtered excerpts to Excel.
+
+The reader uses self-hosted PDF.js, English keyword filters and sentence similarity. Uploaded documents stay in memory in your tab. Exact repeated passages are shown once. Similarity is approximate and an unmatched passage does not prove a disclosure was added or removed. Columns and tables can be extracted in the wrong order. Image-only pages require external OCR.
 
 ## Research tools
 
@@ -14,9 +22,9 @@ Explore Indian equities and annual US GAAP figures, trace them to EDGAR and mode
 - **Reverse DCF** solves for constant five-year sales growth at the selected reference price. It retains the selected operating assumptions and equity bridge. Results outside −90% to +100% are suppressed.
 - **India** can collapse duplicate ISINs after filtering, preferring NSE. Export matches saves all pages. Built-in reports cover three companies. Directory membership alone provides no fundamentals.
 - **US stocks** includes the full [SEC exchange ticker file](https://www.sec.gov/files/company_tickers_exchange.json) used for this release. 10,304 symbols map to 7,930 registrants, including share classes and foreign issuers. Use One per CIK to deduplicate. Filter by sales, margin and positive free cash flow or export the matches.
-- **Coverage** includes selected annual figures for 5,273 registrants. The pack uses 2025 Q3 through 2026 Q3 [SEC financial statement datasets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets). It retains up to three years from the latest eligible annual filing, using US GAAP, USD, non-segment figures. No quarterly estimates. Some companies report different tags or accounting standards. Productive asset purchases can be broader than PP&E. Check the date and the linked filing for every figure.
+- **Coverage** includes selected annual figures for 5,837 registrants across two packs. The pack uses 2025 Q3 through 2026 Q3 [SEC financial statement datasets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets). It retains up to three years from the latest eligible annual filing, using non-segment figures. The primary pack covers 5,273 US GAAP filers in USD. The supplement adds 564 IFRS filers in 28 reporting currencies. No FX conversion is applied. Monetary sorts group rows by currency. Filter by currency to compare absolute values. Check ADR ratios and price units before modelling. No quarterly estimates. Some companies report different tags or accounting standards. Productive asset purchases can be broader than PP&E. Check the date and the linked filing for every figure.
 - **What changed** compares the last two available annual periods and links to the underlying filings. Twelve individual Companyfacts archives can override the bulk pack for the same or a newer fiscal year. Use Sources to request live EDGAR figures. The optional Apple FY2025 example includes a historical reference price.
-- **Rebuild US data** with `python web/pack_us.py /path/to/input` at the repository root. Supply company_tickers_exchange.json and the quarterly ZIPs named YYYYqN.zip. Check counts and dates before publishing. This is a versioned snapshot, not a scheduled refresh.
+- **Rebuild US data** with `python web/pack_us.py /path/to/input` then `python web/pack_ifrs.py /path/to/input` at the repository root. Supply company_tickers_exchange.json and the quarterly ZIPs named YYYYqN.zip. Check counts and dates before publishing. This is a versioned snapshot, not a scheduled refresh.
 - **Maintainers** can regenerate the archive from a local folder of SEC Companyfacts files named TICKER.json with `node web/pack.mjs /path/to/folder`. Check ticker identities, source links, annual periods and totals before publishing. Run `npm test` at the root.
 
 ![Annual research dashboard showing Apple FY2022–26 results](docs/Dark.png)
@@ -45,11 +53,11 @@ The Apple example uses the [September 26, 2025 close](https://www.sec.gov/Archiv
 
 ## Deploy on Vercel
 
-Import Djnovic/FilingLens at the repository root. Use the Other framework preset and leave build and output settings at their repository defaults. No environment variables are needed for the demo. Run `npm test` at the root to test the Vercel build and the web model. The static dashboard calls /api/filings for SEC data and /api/directory for the Indian exchange directory. Test both endpoints after deployment because data providers can limit requests by region or host.
+Import Djnovic/FilingLens at the repository root. Use the Other framework preset and leave build and output settings at their repository defaults. No environment variables are needed for the demo. Run `npm ci` and `npm test` at the root to test the Vercel build and the web model. The static dashboard calls /api/filings for SEC data and /api/directory for the Indian exchange directory. Test both endpoints after deployment because data providers can limit requests by region or host.
 
 ## Run the web app
 
-Use Node.js 22 or newer. No npm dependencies or API key required. From the repository root run
+Use Node.js 22. Install dependencies at the repository root with `npm ci`. No API key is required. From the repository root run
 
 ```sh
 cd web

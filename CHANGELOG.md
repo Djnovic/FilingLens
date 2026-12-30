@@ -1,5 +1,11 @@
 # FilingLens releases
 
+## v1.5.0 · Filing reader and international reporting
+
+- Compare searchable PDF and text documents in the browser. Review source pages, changed numbers and topic filters, then export passages.
+- Add 564 SEC registrants reporting under IFRS. Preserve the reporting currency in screens, valuations, comparisons and workbooks.
+- Clarify project attribution and add WebSite structured data.
+
 ## v1.4.0 · US screener and filing comparisons
 
 - Add a dark default theme with a remembered light option, interactive charts and print styles.

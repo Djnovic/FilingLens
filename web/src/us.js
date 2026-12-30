@@ -5,13 +5,13 @@ export function annualReport(row,pack){
  const [cik,name,symbol]=row
  const record=pack[1][cik]
  if(!record)return null
- const [acc,filed,form,periods]=record
+ const [acc,filed,form,periods,currency='USD']=record
  const url='https://www.sec.gov/Archives/edgar/data/'+cik+'/'+acc.replaceAll('-','')+'/'+acc+'-index.html'
  const years=periods.map(([end,values])=>{
   const sources=values.map(x=>x?{url,filed:iso(filed),form,tag:pack[0][x[0]]}:null)
   return {end:iso(end),sources,v:complete(values.map(x=>x?x[1]/1e6:null))}
  })
- return {cik,symbol,name,years,origin:'SEC '+form+' · filed '+iso(filed),bulk:true}
+ return {cik,symbol,name,years,currency,ifrs:!!record[4],origin:'SEC '+(record[4]?'IFRS · ':'')+form+' · filed '+iso(filed),bulk:true}
 }
 export function stats(record){
  if(!record)return []

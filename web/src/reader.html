@@ -1,0 +1,19 @@
+<section id="reader" hidden>
+<div class="flex between readerTitle"><div><div class="eyebrow">Document research · local to this tab</div><h2>Filing reader</h2></div><div class="flex filters"><button id="readDemo">Try fictional example</button><button id="forgetDocs">Clear files</button></div></div>
+<div class="readGrid">
+<section class="panel"><label for="currentFile"><b>01 &nbsp; Current report</b></label><input id="currentFile" type="file" accept=".pdf,.txt,.md"><textarea id="currentText" aria-label="Current text" placeholder="Or paste the latest filing or earnings transcript"></textarea></section>
+<section class="panel"><label for="previousFile"><b>02 &nbsp; Prior report</b> · optional</label><input id="previousFile" type="file" accept=".pdf,.txt,.md"><textarea id="previousText" aria-label="Prior text" placeholder="Add a comparable period to find wording changes"></textarea></section>
+</div>
+<div class="flex filters"><button id="analyze" class="primary">Review documents →</button><small>Searchable PDF, TXT or Markdown · up to 25 MB and 650 pages per file. Files stay on this device.</small></div>
+<div id="readStatus" class="notice" role="status"></div>
+<section id="readResults" hidden>
+<div class="panel">
+<div class="flex between"><h2>Evidence</h2><button id="saveEvidence">Export matches</button></div>
+<div id="topics" class="flex filters"></div>
+<div class="flex filters"><input type="search" id="phrase" placeholder="Search a phrase, figure or term" aria-label="Search passages"><select id="matchType" aria-label="Comparison type"><option value="">All passages</option><option>Changed</option><option>Current only</option><option>Prior only</option><option>Unchanged</option></select><span id="matchCount" class="muted"></span></div>
+<p class="muted">Topic labels use English keywords. The reader pairs similar sentences by shared words. Unmatched text can reflect formatting, extraction or wording differences. Check the source before drawing conclusions.</p>
+</div>
+<div id="passages"></div><div class="flex between"><button id="readPrev">← Previous</button><span id="readPage"></span><button id="readNext">Next →</button></div>
+</section>
+<dialog id="context"><div class="flex between"><b id="contextTitle"></b><button id="contextClose">Close ×</button></div><div id="pageText"></div></dialog>
+</section>

@@ -93,3 +93,34 @@ test('Dark-first build contains public attribution and crawl assets',()=>{
  assert.match(readFileSync('public/robots.txt','utf8'),/sitemap.xml/)
  assert.match(readFileSync('public/sitemap.xml','utf8'),/filinglens-xi.vercel.app/)
 })
+
+import {passages,compareText} from './web/src/evidence.js'
+test('Reader preserves exact matches, page numbers, numeric changes and unmatched text',()=>{
+ const now=passages(['The business has no outstanding debt.','We expect revenue growth of 18%. A new litigation risk arose.'])
+ const prior=passages(['We expect revenue growth of 12%. The business has no outstanding debt. Staff worked from home.'])
+ const pairs=compareText(now,prior)
+ assert.deepEqual(pairs.map(x=>x.state),['Unchanged','Changed','Current only','Prior only'])
+ assert.equal(pairs[1].now.page,1)
+ assert.ok(pairs[1].now.topics.includes('Guidance'))
+ assert.ok(pairs[2].now.topics.includes('Risk'))
+ assert.equal(compareText(now,[])[0].state,'Current')
+})
+test('IFRS lines preserve native currencies, source dates and correct units',()=>{
+ const pack=bulk('ifrs'),ids=new Map(bulk('issuers').map(r=>[String(r[0]),r]))
+ const us=bulk('annual')[1]
+ assert.ok(Object.keys(pack[1]).length>=500)
+ const currencies=new Set()
+ for(const [id,record] of Object.entries(pack[1])){
+  assert.equal(us[id],undefined)
+  const d=annualReport(ids.get(id),pack)
+  assert.ok(d.ifrs)
+  assert.match(d.currency,/^[A-Z]{3}$/)
+  currencies.add(d.currency)
+  for(const y of d.years){
+   assert.ok(y.v.every(v=>v==null||Number.isFinite(v)))
+   for(const s of y.sources)if(s)assert.ok(s.tag&&s.url.includes('/data/'+id+'/')&&s.filed>=y.end)
+  }
+  assert.equal(d.years.at(-1).v[0],stats(record)[1])
+ }
+ assert.ok(currencies.size>=20)
+})
