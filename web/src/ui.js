@@ -4,7 +4,7 @@ const pct=x=>x==null?'—':fmt(100*x)+'%'
 const pair=(l,r)=>'<div class="flex between pair"><span>'+l+'</span><b>'+r+'</b></div>'
 const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const link=(url,label)=>url?'<a target="_blank" rel="noopener" href="'+url+'">'+label+' ↗</a>':'—'
-const tabs=['Overview','Statements','DCF valuation','Sources']
+const tabs=['Overview','Statements','DCF valuation','Sources','Compare']
 let data,years,last,a,active=0,metric=0,version=0
 function load(d){
  data=d;years=d.years;last=years.at(-1).v;resetCases();active=0;metric=0
@@ -42,7 +42,7 @@ function chart(){
 }
 function overview(){
  const cards=[0,2,3,15].map(i=>{
-  const n=last[i],old=years.at(-2)?.v[i],diff=n==null||!old?null:(n-old)/Math.abs(old)
+  const n=last[i],old=years.at(-2)?.v[i],diff=n==null||!(old>0)?null:(n-old)/Math.abs(old)
   return '<button data-m="'+i+'" class="metric '+(i===metric?'chosen':'')+'"><small>'+names[i]+'</small><strong>'+money(n)+'</strong>'+(diff==null?'<small>No comparison</small>':'<span class="'+(diff>=0?'up':'down')+'">'+(diff>=0?'↗ +':'↘ ')+pct(diff)+'</span> <small>vs prior</small>')+spark(years.map(y=>y.v[i]))+'</button>'
  }).join('')
  return '<div class="metrics">'+cards+'</div><div class="split"><section class="panel"><div class="flex between"><h2>'+names[metric]+' trend</h2><small>Fiscal years · '+unit()+'</small></div>'+chart()+'</section><section class="panel"><h2>Profitability & liquidity</h2><small>Year ended '+years.at(-1).end+'</small>'+[16,17,18,20,19].map(i=>pair(names[i],i===19?(last[i]==null?'—':fmt(last[i],2)+'×'):pct(last[i]))).join('')+'</section></div><section class="panel"><div class="flex between"><h2>Financial highlights</h2><button class="link" data-tab="1">All statements →</button></div>'+statements(0,[0,1,2,3,6,11,15])+'</section>'
@@ -70,15 +70,16 @@ function project(){
  $('cases').innerHTML=cards()
  $('basis').textContent=stamp()+'. '+(c.equity==null&&v?'Enter non-negative cash and debt.':c.equity<0?'Negative equity. Check debt and assumptions.':c.perShare==null&&v?'Enter positive share count.':c.change==null&&v?'Enter a positive comparison price.':'Verify amounts before use.')
  $('ev').innerHTML='<small>Enterprise value · '+unit()+'</small><div class="big">'+money(v?.ev)+'</div>'+(v?pair('PV of cash flows',money(v.pv))+pair('PV of terminal value',money(v.tv))+pair('Terminal share',pct(v.tv/v.ev))+pair('Equity value',money(c.equity))+pair('Per share',usd(c.perShare))+pair('Upside / downside',pct(c.change)):'Enter valid assumptions with WACC above terminal growth, positive revenue and positive forecast cash flow.')
- $('projections').innerHTML=v?'<section class="panel"><h2>Cash flow forecast</h2>'+table([unit()+' millions','Year 1','Year 2','Year 3','Year 4','Year 5'],['Revenue','After-tax EBIT','Unlevered FCF','Present value'].map((n,i)=>[n,...v.years.map(y=>fmt(y[i]))]))+'</section><section class="panel"><h2>Enterprise value sensitivity</h2><small>Rows vary WACC. Columns vary perpetual growth. Invalid combinations are blank.</small>'+table(['WACC / growth',...offsets.map(o=>fmt(a[5]+o,2)+'%')],grid(last[0],a).map((row,i)=>[fmt(a[4]+offsets[i],2)+'%',...row.map((v,j)=>i===2&&j===2?'<mark>'+money(v)+'</mark>':money(v))]))+'</section><details><summary>Model method</summary><p>Sales grow at a constant rate. After-tax EBIT equals sales × EBIT margin × (1 − tax rate). Subtract net reinvestment to get unlevered free cash flow. Discount each year at WACC and add the present value of year 5 cash flow × (1 + terminal growth) / (WACC − terminal growth). This estimates enterprise value before the debt and cash bridge. Historical FCF uses operating cash flow less capex.</p></details>':''
+ $('projections').innerHTML=reversePanel()+(v?'<section class="panel"><h2>Cash flow forecast</h2>'+table([unit()+' millions','Year 1','Year 2','Year 3','Year 4','Year 5'],['Revenue','After-tax EBIT','Unlevered FCF','Present value'].map((n,i)=>[n,...v.years.map(y=>fmt(y[i]))]))+'</section><section class="panel"><h2>Enterprise value sensitivity</h2><small>Rows vary WACC. Columns vary perpetual growth. Invalid combinations are blank.</small>'+table(['WACC / growth',...offsets.map(o=>fmt(a[5]+o,2)+'%')],grid(last[0],a).map((row,i)=>[fmt(a[4]+offsets[i],2)+'%',...row.map((v,j)=>i===2&&j===2?'<mark>'+money(v)+'</mark>':money(v))]))+'</section><details><summary>Model method</summary><p>Sales grow at a constant rate. After-tax EBIT equals sales × EBIT margin × (1 − tax rate). Subtract net reinvestment to get unlevered free cash flow. Discount each year at WACC and add the present value of year 5 cash flow × (1 + terminal growth) / (WACC − terminal growth). This estimates enterprise value before the debt and cash bridge. Historical FCF uses operating cash flow less capex.</p></details>':'')
 }
 function sources(){
  return '<section class="panel"><h2>Filing trail</h2><p>Figures are in '+unit()+' millions. A dash in a statement indicates unavailable data. Links identify the underlying report or provider.</p><p class="muted">'+(isIndia()?esc(data.note):'For SEC figures, the latest filed 10-K or 10-K/A wins per metric and period. Comparatives may mix filings. The Apple snapshot uses manually transcribed consolidated statements. Capex is a positive cash outlay.')+'</p></section>'+[...years].reverse().map(y=>'<section class="panel"><h2>'+y.end+'</h2>'+table(['Metric',unit()+' M','Filing','Filed','Source'],y.sources.flatMap((s,i)=>s?[[names[i],fmt(y.v[i],2),link(s.url,esc(s.form)),esc(s.filed||'—'),esc(s.tag)]]:[]))+'</section>').join('')
 }
 function render(){
  $('tabs').innerHTML=tabs.map((t,i)=>'<button data-tab="'+i+'" class="'+(active===i?'active':'')+'">'+t+'</button>').join('')
- $('content').innerHTML=[overview,()=>groups.map((g,k)=>'<section class="panel"><h2>'+g+'</h2>'+statements(k,names.map((_,i)=>i).slice(...ranges[k]))+'</section>').join('')+'<p>Free cash flow = operating cash flow less capital expenditure. Dashes indicate missing or undefined figures.</p>',dcf,sources][active]()
+ $('content').innerHTML=[overview,()=>groups.map((g,k)=>'<section class="panel"><h2>'+g+'</h2>'+statements(k,names.map((_,i)=>i).slice(...ranges[k]))+'</section>').join('')+'<p>Free cash flow = operating cash flow less capital expenditure. Dashes indicate missing or undefined figures.</p>',dcf,sources,peerView][active]()
  if(active===2)project()
+ const tab=$('tabs').querySelector('.active');$('tabs').scrollLeft=Math.min(tab.offsetLeft,Math.max(0,tab.offsetLeft+tab.offsetWidth-$('tabs').clientWidth+12))
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
@@ -107,16 +108,29 @@ $('search').onsubmit=async e=>{
   const r=await fetch('/api?q='+encodeURIComponent(q)),d=await r.json()
   if(version!==id)return
   if(!r.ok){
+   const cached=archived(q.toUpperCase())
+   if(cached){openReport(cached);$('status').textContent='Live EDGAR unavailable. Showing archived annual filings.';return}
    $('status').textContent=d.error+' Current company unchanged. '
    if(Number.isSafeInteger(d.cik))$('status').insertAdjacentHTML('beforeend',link('https://data.sec.gov/api/xbrl/companyfacts/CIK'+String(d.cik).padStart(10,'0')+'.json','Open JSON to save'))
    return
   }
-  loadUS(d);$('status').textContent='';$('q').value=''
- }catch{if(id===version)$('status').textContent='Lookup unavailable. Current company unchanged. Try importing SEC JSON.'}
+  loadUS(d);$('status').textContent=d.origin.startsWith('SEC archive')?'Live EDGAR unavailable. Showing archived annual filings.':'';$('q').value=''
+ }catch{if(id!==version)return
+ const cached=archived(q.toUpperCase())
+ if(cached){openReport(cached);$('status').textContent='Network unavailable. Showing archived annual filings.';return}
+ $('status').textContent='Lookup unavailable. Current company unchanged. Try importing SEC JSON.'}
 }
 $('export').onclick=()=>{
- const url=URL.createObjectURL(new Blob([workbook(sheets(data,a,cases,bridge,selected,stamp()))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
- const el=document.createElement('a');el.download='FilingLens-'+data.symbol+'.xlsx';el.href=url;el.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
+ const tabs=sheets(data,a,cases,bridge,selected,stamp())
+ tabs.Peers=peerSheet()
+ tabs.DCF.push(['Implied annual growth (%)',impliedGrowth(last[0],a,bridge)],['Basis',data.origin])
+ downloadBook(tabs,data.symbol)
 }
-load(apple)
-if(new URLSearchParams(location.search).get('market')==='india')openList()
+quickLinks()
+const params=new URLSearchParams(location.search)
+const ticker=params.get('ticker')?.toUpperCase()
+const featuredRow=featured.find(r=>r[1]===ticker)
+load(archived(ticker)||apple)
+if(featuredRow)openStock(featuredRow)
+else if(params.get('market')==='india')openList()
+else if(params.get('view')==='compare'){active=4;render()}

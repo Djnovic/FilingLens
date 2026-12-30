@@ -46,6 +46,11 @@ export function sheets(data,a,cases=scenarios(a),bridge=bridgeDefaults(data),sel
  }
  return tabs
 }
+function column(n){
+ let s=''
+ for(n++;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s
+ return s
+}
 export function workbook(tabs){
  const x=s=>String(s).replace(/[\x00-\x08\x0b-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const schema='http://schemas.openxmlformats.org/',rel=schema+'officeDocument/2006/relationships',main=schema+'spreadsheetml/2006/main'
@@ -60,8 +65,8 @@ export function workbook(tabs){
   types+=type(f,'worksheet')
   links+=relation(n,'worksheet',f+'.xml')
   book+='<sheet name="'+title+'" sheetId="'+n+'" r:id="rId'+n+'"/>'
-  files['xl/'+f+'.xml']='<worksheet xmlns="'+main+'"><cols><col min="1" max="1" width="36" customWidth="1"/><col min="2" max="7" width="21" customWidth="1"/></cols><sheetData>'+rows.map((r,j)=>'<row r="'+(j+1)+'">'+r.map((c,k)=>{
-   const start='<c r="'+String.fromCharCode(65+k)+(j+1)+'"'
+  files['xl/'+f+'.xml']='<worksheet xmlns="'+main+'"><cols><col min="1" max="1" width="36" customWidth="1"/><col min="2" max="32" width="21" customWidth="1"/></cols><sheetData>'+rows.map((r,j)=>'<row r="'+(j+1)+'">'+r.map((c,k)=>{
+   const start='<c r="'+column(k)+(j+1)+'"'
    return c==null?'':Number.isFinite(c)?start+' s="2"><v>'+c+'</v></c>':start+' s="'+(j===0?1:0)+'" t="inlineStr"><is><t>'+x(c)+'</t></is></c>'
   }).join('')+'</row>').join('')+'</sheetData></worksheet>'
  })

@@ -15,7 +15,7 @@ const reports={
  [1459770,5798360,13532,null],'EBIT = pre-tax profit before associates plus finance costs less other income. Capex includes spectrum and intangibles. Claims include borrowings, leases and minority interests. Approximate shares in millions.']
 }
 export function snapshot(row){
- const entry=reports[row[4]]
+ const entry=Object.hasOwn(reports,row[4])?reports[row[4]]:null
  if(!entry)return null
  const [name,url,prev,now,inputs,note]=entry
  return {name,symbol:row[1],currency:'INR',origin:'Annual reports',inputs,note,years:[prev,now].map((r,i)=>({end:(2025+i)+'-03-31',v:complete(r.map(n=>n==null?null:n*10)),sources:r.map((n,j)=>n==null?null:{tag:'Consolidated',form:'Annual report',url:row[4]==='INE009A01021'&&j<3?'https://www.infosys.com/investors/reports-filings/financials/profit-loss-data.html':url})}))}

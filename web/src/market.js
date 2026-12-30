@@ -32,10 +32,18 @@ function openList(term=''){
  if(!directory.length)$('count').textContent='Loading exchange directory…'
  directoryReady().then(showList);$('filter').focus()
 }
-let shown=[],rules=[]
+let shown=[],rules=[],filtered=[]
+$('saveScreen').onclick=()=>{
+ const header=['Exchange','Symbol','Company','BSE code','ISIN','Group',...(csvData?.headers||[])]
+ const rows=filtered.map(({row,v})=>[...row,...(v||[])])
+ downloadBook({Listings:[header,...rows]},'screen')
+}
+for(const key of ['unique','covered'])$(key).onchange=()=>{page=0;showList()}
+
 function showList(){
  const term=keyName($('filter').value),board=$('board').value
- const rows=(csvData?.values||directory.map(row=>({row}))).filter(({row:r,v})=>{
+ let rows=(csvData?.values||directory.map(row=>({row}))).filter(({row:r,v})=>{
+  if($('covered').checked&&!Object.hasOwn(reports,r[4]))return false
   if(watchOnly&&!watch.has(stockId(r)))return false
   if(board==='SME'?!['SM','ST','SZ','M','MT','MS','TS'].includes(r[5]):board&&board!==r[0])return false
   if(term&&!keyName(r.join(' ')).includes(term)&&!keyName(v?.join(' ')).includes(term))return false
@@ -49,17 +57,30 @@ function showList(){
   }
   return true
  })
+ if($('unique').checked){
+  const best=new Map()
+  for(const item of rows){
+   const id=item.row[4]||item
+   if(!best.has(id)||item.row[0]==='NSE'&&best.get(id).row[0]!=='NSE')best.set(id,item)
+  }
+  rows=[...best.values()]
+ }
+ filtered=rows
+ $('saveScreen').disabled=!rows.length
  if(csvData&&sortCol>=0)rows.sort((a,b)=>{
   const p=a.v[sortCol],q=b.v[sortCol],x=numberCell(p),y=numberCell(q)
   return direction*(x!=null&&y!=null?x-y:String(p||'').localeCompare(q||'',undefined,{numeric:true}))
  })
- else rows.sort((a,b)=>a.row[1].localeCompare(b.row[1]))
+ else {
+  const rank=r=>!term?0:[r[1],r[3],r[4]].some(s=>keyName(s)===term)?0:keyName(r[1]).startsWith(term)?1:2
+  rows.sort((a,b)=>rank(a.row)-rank(b.row)||a.row[1].localeCompare(b.row[1]))
+ }
  const max=Math.max(0,Math.ceil(rows.length/25)-1)
  page=Math.min(max,Math.max(0,page));shown=rows.slice(page*25,page*25+25)
- const head=csvData?csvData.headers.map((h,i)=>'<button class="link" data-col="'+i+'">'+esc(h)+(sortCol===i?(direction>0?' ↑':' ↓'):' ↕')+'</button>'):['Company','Exchange','BSE code','ISIN','Group']
+ const head=csvData?csvData.headers.map((h,i)=>'<button class="link" data-col="'+i+'">'+esc(h)+(sortCol===i?(direction>0?' ↑':' ↓'):' ↕')+'</button>'):['Company','Exchange','BSE code','ISIN','Group','Report']
  $('list').innerHTML=shown.length?table(['Listing',...head],shown.map(({row:r,v},i)=>[
   '<button class="link" aria-label="Watch '+esc(r[1])+'" data-star="'+i+'">'+(watch.has(stockId(r))?'★':'☆')+'</button> <button class="link" data-open="'+i+'">'+esc(r[1]||r[2])+'</button>',
-  ...(v?v.map(esc):[r[2],r[0],r[3]||'—',r[4],r[5]].map(esc))
+  ...(v?v.map(esc):[r[2],r[0],r[3]||'—',r[4],r[5]].map(esc).concat(Object.hasOwn(reports,r[4])?'<span class="covered">Built in</span>':'Import'))
  ])):'<p class="notice">No matches in this selection. Check filters or import a CSV.</p>'
  $('page').textContent=rows.length+' results · '+(page+1)+' / '+(max+1)
  $('prev').disabled=!page;$('next').disabled=page===max
@@ -97,7 +118,7 @@ async function getPrice(force=false){
  if(!result&&quote&&quote.source!=='Imported CSV')$('priceBar').append(' Refresh failed. Previous price retained.')
 }
 function newView(){
- quoteId++;quote=null;manual=false;chosen=null;$('tools').hidden=true;$('report').hidden=false;$('priceBar').textContent='';$('explore').hidden=true
+ $('priceBar').hidden=false;quoteId++;quote=null;manual=false;chosen=null;$('tools').hidden=true;$('report').hidden=false;$('priceBar').textContent='';$('explore').hidden=true
 }
 function loadUS(d){
  newView();market('US');load(d);if(d!==apple&&d.symbol!=='JSON')getPrice()
@@ -143,7 +164,10 @@ $('parseTable').onclick=()=>{
  }catch(e){$('status').textContent=e.message}
 }
 $('india').onclick=$('browse').onclick=()=>openList()
-$('closeList').onclick=()=>$('explore').hidden=true
+$('closeList').onclick=()=>{
+ $('explore').hidden=true
+ market(chosen||isIndia()?'IN':'US')
+}
 $('us').onclick=()=>{version++;$('status').textContent='';$('q').value='';loadUS(apple);$('q').focus()}
 $('connect').onclick=()=>$('options').hidden=!$('options').hidden
 $('apply').onclick=()=>{

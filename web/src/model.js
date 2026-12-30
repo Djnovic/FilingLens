@@ -81,3 +81,37 @@ export function compare(revenue,inputs,bridge){
  const change=perShare!=null&&Number.isFinite(price)&&price>0?perShare/price-1:null
  return {ev:v?.ev??null,equity,perShare,change}
 }
+
+import {archive} from './archive.js'
+export function archived(query){
+ const {pool,out}=archive
+ const symbol=query==='GOOG'?'GOOGL':Object.keys(out).find(k=>k===query||String(out[k][0])===String(Number(query)))
+ if(!symbol)return null
+ const [,name,shares,records]=out[symbol]
+ const years=records.map(([end,items])=>{
+  const sources=items.map(s=>s?{val:s[0],url:pool[s[1]],tag:pool[s[2]],filed:pool[s[3]],form:pool[s[4]]}:null)
+  return {end,sources,v:complete(sources.map(s=>s?.val??null))}
+ })
+ return {name,shares,cik:out[symbol][0],symbol:query==='GOOG'?query:symbol,years,origin:'SEC archive · latest filing '+years.flatMap(y=>y.sources.map(s=>s?.filed||'')).sort().at(-1)}
+}
+// Constant operating assumptions make EV proportional to each positive power of revenue growth.
+export function impliedGrowth(rev,inputs,bridge){
+ const [cash,debt,shares,price]=bridge
+ if(!bridge.every(Number.isFinite)||cash<0||debt<0||!(price>0&&shares>0))return null
+ const target=price*shares+debt-cash
+ const ev=g=>value(rev,[g,...inputs.slice(1)])?.ev
+ let low=-90,high=100
+ if(!(ev(low)<=target&&target<=ev(high)))return null
+ for(let i=0;i<55;i++){
+  const mid=(low+high)/2
+  if(ev(mid)<target)low=mid
+  else high=mid
+ }
+ return (low+high)/2
+}
+export function peerFigures(d){
+ const now=d.years.at(-1),prior=d.years.at(-2),v=now.v
+ const days=(Date.parse(now.end)-Date.parse(prior?.end))/86400000
+ const growth=days>=350&&days<=380&&prior.v[0]>0&&v[0]!=null?v[0]/prior.v[0]-1:null
+ return [d.symbol,now.end,v[0],growth,v[17],v[18],v[20],v[3]>0&&v[11]!=null?v[11]/v[3]:null]
+}

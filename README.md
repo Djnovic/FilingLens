@@ -4,6 +4,16 @@ Explore Indian equities and annual US GAAP figures, trace them to EDGAR and mode
 
 [Open FilingLens](https://filinglens-xi.vercel.app) · [Release notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md) · [Request a feature](https://github.com/Djnovic/FilingLens/issues/new?template=feature.md)
 
+## Research tools
+
+[Compare US reports](https://filinglens-xi.vercel.app/?view=compare) · [Open Infosys](https://filinglens-xi.vercel.app/?ticker=INFY) · [Microsoft filings](https://filinglens-xi.vercel.app/?ticker=MSFT)
+
+- **Compare** ranks reports in the same currency. Check the fiscal year and source before drawing comparisons across businesses. Save a report in the current tab to compare your imports. Export Excel includes a Peers sheet.
+- **Reverse DCF** solves for constant five-year sales growth at the selected reference price. It retains the selected operating assumptions and equity bridge. Results outside −90% to +100% are suppressed.
+- **India** can collapse duplicate ISINs after filtering, preferring NSE. Export matches saves all pages. Built-in reports cover three companies. Directory membership alone provides no fundamentals.
+- **US** search tries EDGAR. If unavailable, 12 issuers have dated annual snapshots with per-figure links. Shortcuts load archived figures directly. The initial Apple FY2025 example retains a historical price for the sample valuation. Select AAPL for the newer archive.
+- **Maintainers** can regenerate the archive from a local folder of SEC Companyfacts files named TICKER.json with `node web/pack.mjs /path/to/folder`. Check ticker identities, source links, annual periods and totals before publishing. Run `npm test` at the root.
+
 ![Annual research dashboard showing Apple FY2021–25 results](docs/Overview.jpg)
 
 ## [Open the Indian stock screener](https://filinglens-xi.vercel.app/?market=india)

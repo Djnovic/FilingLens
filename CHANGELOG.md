@@ -1,5 +1,13 @@
 # FilingLens releases
 
+## v1.3.0 · Peer comparison and reverse DCF
+
+- Rank same-currency reports, inspect filing sources and export peer metrics to Excel.
+- Estimate the growth implied by a reference price with fixed operating assumptions.
+- Add SEC archive fallbacks for 12 issuers and a reproducible packing script.
+- Filter Indian listings by report availability, deduplicate by ISIN and export all matching rows.
+- Support workbook columns beyond Z and test offline lookups, comparison gaps and valuation inversion.
+
 ## v1.2.0 · Indian equities
 
 - Search NSE and BSE listings, filter by SME series and maintain a browser-local watchlist.

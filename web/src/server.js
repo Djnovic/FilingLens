@@ -1,4 +1,4 @@
-import {parse} from './model.js'
+import {parse,archived} from './model.js'
 const cache=new Map()
 let next=0
 async function sec(url){
@@ -16,8 +16,10 @@ export async function api(input){
  const s=input.trim().toUpperCase().replaceAll('.','-')
  if(!/^[A-Z0-9-]{1,10}$/.test(s))return Response.json({error:'Enter a ticker or numeric CIK.'},{status:400})
  if(cache.get(s)?.expires>Date.now())return Response.json(cache.get(s).data)
+ const backup=archived(s)
  let cik=/^\d+$/.test(s)?Number(s):({AAPL:320193,MSFT:789019,GOOG:1652044,GOOGL:1652044,NVDA:1045810,AMZN:1018724,META:1326801,TSLA:1318605})[s]
  try{
+  if(!cik&&backup)cik=backup.cik
   if(!cik){
    if(!tickers||Date.now()>expires){
     tickers=new Map(Object.values(await sec('https://www.sec.gov/files/company_tickers.json')).map(c=>[c.ticker,c.cik_str]))
@@ -31,6 +33,7 @@ export async function api(input){
   cache.set(s,{data,expires:Date.now()+3600000})
   return Response.json(data)
  }catch(e){
+  if(backup)return Response.json(backup,{headers:{'Cache-Control':'public, max-age=300, s-maxage=900'}})
   return Response.json({error:e.message.startsWith('No supported')||e.message.startsWith('Use an SEC')?e.message:'SEC feed unavailable. Try importing Companyfacts JSON.',cik},{status:502})
  }
 }
